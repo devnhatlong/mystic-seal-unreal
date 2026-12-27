@@ -23,26 +23,33 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | `Content/SealPath/Map` | Mô hình, vật liệu, ảnh của map (nhập từ `seal_path.glb`) |
 | `Content/SealPath/Blockers` | Tường và sàn vô hình chặn rơi vực |
 | `Content/SealPath/Sky` | Bầu trời, tia sáng, màn sương |
-| `Content/SealPath/Gio` | Gió và cỏ rẽ: vật liệu cỏ cây `MI_Gio_...`, Blueprint `BP_Gio` |
+| `Content/SealPath/Gio` | Gió, cỏ rẽ và lá bay: vật liệu cỏ cây `MI_Gio_...`, lá `MI_LaBay`, bụi `MI_BuiBay`, Blueprint `BP_Gio` |
 | `Content/ThirdPerson` | Nhân vật mẫu của Unreal |
 | `Scripts` | Script nhập map và dựng ánh sáng |
 
 ## Gió và cỏ rẽ
 
-Cỏ, bụi, dây leo, cờ rách và cây tự đung đưa. Cỏ và bụi thấp ngả ra quanh chân nhân vật, rồi dựng lại sau khi đi qua.
+Cỏ, bụi, dây leo, cờ rách và cây tự đung đưa. Cỏ và bụi thấp ngả ra quanh chân nhân vật, rồi dựng lại sau khi đi qua. Sân trước và cầu có gió nhẹ; qua cổng vườn, tới mỏm đá có tượng thì gió mạnh dần thành gió lớn, cây bị ghì theo từng cơn giật, lá khô và bụi bay ngang.
 
 **Chỉnh mạnh nhẹ:** trong **Outliner** tìm `MS_Gio`, bấm vào đó, rồi ở khung **Details** mở mục **Gio**:
 
 | Ô | Tác dụng | Giá trị |
 | --- | --- | --- |
-| `Suc Gio` | Sức gió của cỏ và cây | 0 là đứng yên, 1 là mặc định, 2 là mạnh nhất |
+| `Suc Gio` | Sức gió của cả map | 0 là đứng yên, 1 là mặc định, 2 là mạnh nhất |
+| `Gio Khu Tuong` | Khu tượng mạnh hơn phần còn lại mấy lần | 1 là bằng nhau, 2.2 là mặc định, 3 là bão |
+| `Nhip Gio` | Gió nhanh hay chậm | 0.8 là chậm, 1.25 là mặc định, 1.8 là dồn dập |
 | `Gat Co` | Độ rẽ của cỏ khi nhân vật đi qua | 0 là không rẽ, 1 là mặc định, 1.5 là mạnh nhất |
+| `La Bay` | Lá và bụi bay ở khu tượng | 0 là không có, 1 là mặc định, 2 là dày nhất |
 
-Chỉnh xong nhấn `Ctrl + S`. Hai số này được giữ khi cập nhật map, và không liên quan tới `Suc gio`, `Gat co` trong Blender.
+- **Muốn chỉ khu tượng mạnh hơn:** giữ `Suc Gio` = 1 rồi tăng `Gio Khu Tuong`. Hai số nhân với nhau tối đa là 4, nên khi `Suc Gio` = 2 thì tăng `Gio Khu Tuong` quá 2 không mạnh thêm.
+- **Khi đổi `Nhip Gio`,** cây giật một cái rồi chạy bình thường. Đừng đổi số này bằng Blueprint trong lúc chơi; muốn gió nổi lên giữa trận thì đổi `Suc Gio` hoặc `Gio Khu Tuong`.
+
+Chỉnh xong nhấn `Ctrl + S`. Các số này được giữ khi cập nhật map, và không liên quan tới `Suc gio`, `Gat co` trong Blender.
 
 - **Muốn thấy gió khi chưa bấm Play:** bật **Realtime** ở khung 3D (`Ctrl + R`). Cỏ chỉ rẽ khi đang chơi.
 - **Đừng xóa `MS_Gio`:** thiếu nó thì cỏ không rẽ nữa. Lỡ xóa thì chạy lại lệnh cập nhật với `-ChiDungCanh`.
 - **Công thức gió** nằm ở biến `HLSL` trong `Scripts/gio.py`. Sửa xong thì chạy lệnh cập nhật với `-ChiDungCanh`. Nếu mở Unreal thấy cỏ cây màu xám và đứng yên thì công thức đang viết sai.
+- **Lá bay** nằm trong `Scripts/la_bay.py`, chỉ hiện ở khu tượng. Lá nhiều hay ít còn tùy sức gió: `Suc Gio` nhân `Gio Khu Tuong` dưới 0.9 thì không có lá, từ 2.2 trở lên thì đủ lá.
 - **Vật liệu mới cho cây cỏ:** hãy chép từ vật liệu có sẵn (`Bark`, `DryGrass`, `Plant...`) và giữ tên Blender tự đặt như `Bark.001`. Đặt tên khác hẳn thì vật đó sẽ đứng yên, lệnh cập nhật có dòng `CHU Y` báo.
 
 ## Sửa map trong Blender rồi cập nhật
@@ -56,7 +63,7 @@ powershell -ExecutionPolicy RemoteSigned -File "D:\Develop\Game\MysticSealUE\Scr
 Lệnh này lấy hình, vật liệu, đèn, bầu trời và điểm xuất phát từ chính file `.blend` bạn vừa lưu.
 
 - **Giữ nguyên:** những vật bạn tự đặt trong level, kể cả cây, đá, đèn bạn nhân bản từ map, cỏ tô bằng Foliage Mode, và vật liệu bạn tự tạo.
-- **Bị thay mới:** các vật gốc của map, và các vật gốc tên `MS_...` (đèn, sương, bầu trời, điểm xuất phát). Đừng sửa tay những vật này trong Unreal, lần cập nhật sau sẽ mất, chỉ trừ hai số của `MS_Gio`. Vật liệu gốc trong `Content/SealPath/Map`, `Content/SealPath/Sky` và `Content/SealPath/Gio` cũng vậy: muốn chỉnh riêng thì chép ra `Content/CuaToi` rồi sửa bản chép.
+- **Bị thay mới:** các vật gốc của map, và các vật gốc tên `MS_...` (đèn, sương, bầu trời, điểm xuất phát). Đừng sửa tay những vật này trong Unreal, lần cập nhật sau sẽ mất, chỉ trừ các số trong mục **Gio** của `MS_Gio`. Vật liệu gốc trong `Content/SealPath/Map`, `Content/SealPath/Sky` và `Content/SealPath/Gio` cũng vậy: muốn chỉnh riêng thì chép ra `Content/CuaToi` rồi sửa bản chép.
 - **Đừng nối Level Blueprint hay Sequencer vào vật của map** (ví dụ `DoorL`, `DoorR`), vì chỗ nối sẽ đứt sau mỗi lần cập nhật. Muốn làm cửa mở được thì tạo Blueprint riêng dùng lưới của cửa rồi đặt vào level.
 - **Khi có lỗi hoặc bấm `Ctrl + C`:** bản cũ được tự động trả lại. Ba bản sao lưu gần nhất nằm ở `Saved/Backup`; muốn giữ lâu bản nào thì đổi tên thư mục đó.
 
@@ -66,7 +73,7 @@ Lệnh này lấy hình, vật liệu, đèn, bầu trời và điểm xuất ph
 | --- | --- |
 | Hình khối, vật liệu, đèn, bầu trời, điểm xuất phát (`PlayerStart`) | Blender |
 | Sương, màu tia sáng, độ sáng chung (`EV`, tăng 1 là sáng gấp đôi) | `Scripts/dung_canh.py` |
-| Sức gió, độ rẽ của cỏ | `MS_Gio` trong level |
+| Sức gió, độ rẽ của cỏ, lá bay | `MS_Gio` trong level |
 
 **Lưu ý khi sửa trong Blender**
 

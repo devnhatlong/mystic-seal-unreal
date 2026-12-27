@@ -23,7 +23,7 @@ if eal.does_asset_exist(MAP):
     if not les().load_level(MAP): raise RuntimeError("Khong mo duoc level")
     n=0; co=so_co()
     for a in A.get_all_level_actors():
-        if cua_map(a) and a.get_actor_label()=="MS_Gio": continue                      # con giu hai so suc gio, do re ban da chinh; dung_canh.py doc roi moi thay
+        if cua_map(a) and a.get_actor_label()=="MS_Gio": continue                      # con giu cac so gio ban da chinh; dung_canh.py doc roi moi thay
         if cua_map(a): a.rename("MS_BO_%d"%n); A.destroy_actor(a); n+=1; continue    # doi ten truoc khi xoa: neu khong, co ban to len vat nay se bi Unreal xoa theo
         for c in a.get_components_by_class(unreal.MeshComponent):
             for i,m in enumerate(c.get_editor_property("override_materials")):
