@@ -1,0 +1,32 @@
+# Unreal tự tạo lại được, không cần đưa lên Git
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Plugins/**/Binaries/
+/Plugins/**/Intermediate/
+
+# Game đã đóng gói
+/Packaged/
+/Windows/
+/Build/*/**
+# Biểu tượng riêng của game thì vẫn giữ
+!/Build/*/*.ico
+
+# File của trình soạn code
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.VC.db
+*.VC.opendb
+
+# File tạm
+__pycache__/
+*.blend[0-9]*
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
