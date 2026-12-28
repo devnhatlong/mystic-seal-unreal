@@ -64,6 +64,7 @@ if (Test-Path $danhDau) {
 }
 if (Test-Path $noiDung) {
     $luu = "$kho\${loai}_" + (Get-Date -Format 'yyyyMMdd_HHmmss')
+    Write-Host "DUNG MO UNREAL cho toi khi thay chu XONG: mo giua chung thi co hien thanh tam trang, da hien o ca ro, va lan cap nhat nay bi loi."
     Write-Host "== Sao luu ban dang co: $luu"
     Copy-ThuMuc $noiDung "$luu.dang_chep"
     Rename-Item "$luu.dang_chep" $luu

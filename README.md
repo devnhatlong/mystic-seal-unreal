@@ -22,6 +22,7 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | `Content/SealPath/Maps/SealPath` | Level chính |
 | `Content/SealPath/Map` | Mô hình, vật liệu, ảnh của map (nhập từ `seal_path.glb`) |
 | `Content/SealPath/Blockers` | Tường và sàn vô hình chặn rơi vực |
+| `Content/SealPath/VaCham` | Hình va chạm của đá: khối góc phẳng, không hiện ra. Nhìn thì đá mòn cạnh, nhưng chân nhân vật chạm vào khối phẳng này để không vướng mép vát nhỏ |
 | `Content/SealPath/Sky` | Bầu trời, tia sáng, màn sương |
 | `Content/SealPath/Gio` | Gió, cỏ rẽ và lá bay: vật liệu cỏ cây `MI_Gio_...`, lá `MI_LaBay`, bụi `MI_BuiBay`, Blueprint `BP_Gio` |
 | `Content/ThirdPerson` | Nhân vật mẫu của Unreal |
@@ -54,7 +55,7 @@ Chỉnh xong nhấn `Ctrl + S`. Các số này được giữ khi cập nhật m
 
 ## Sửa map trong Blender rồi cập nhật
 
-Lưu file `.blend`, đóng Unreal, rồi chạy:
+Lưu file `.blend`, đóng Unreal, rồi chạy lệnh dưới. **Đừng mở lại Unreal cho tới khi thấy chữ `XONG`**: mở giữa chừng thì cỏ hiện thành tấm trắng, đá hiện ô ca rô, và lần cập nhật đó bị lỗi (bản cũ được trả lại, không mất gì).
 
 ```powershell
 powershell -ExecutionPolicy RemoteSigned -File "D:\Develop\Game\MysticSealUE\Scripts\cap_nhat_map.ps1"
@@ -94,6 +95,6 @@ Lệnh này lấy hình, vật liệu, đèn, bầu trời và điểm xuất ph
 
 Project tắt Lumen, Nanite và Virtual Shadow Map vì card đồ họa 4 GB. Các dòng này nằm ở đầu mục `RendererSettings` trong `Config/DefaultEngine.ini`.
 
-Bóng cỏ cây từ đèn điểm được giữ lại thay vì vẽ lại mỗi khung hình (`r.Shadow.CacheWPOPrimitives=1`), nhờ vậy có gió mà vẫn chạy khoảng 51–60 khung hình/giây. Bóng từ ánh trăng vẫn động theo gió.
+Bóng cỏ cây từ đèn điểm được giữ lại thay vì vẽ lại mỗi khung hình (`r.Shadow.CacheWPOPrimitives=1`), nhờ vậy có gió mà vẫn chạy khoảng 46–55 khung hình/giây ở cỡ gần Full HD. Bóng từ ánh trăng vẫn động theo gió.
 
 Bộ nhớ đệm của Unreal đặt ở `E:/UnrealEngine/DDC`. Đổi máy thì sửa dòng `DataPath` trong cùng file.

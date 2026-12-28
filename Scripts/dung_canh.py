@@ -1,5 +1,5 @@
 # Dung canh: va cham, bau troi, anh sang, suong, nhan vat, gio. Chay lai duoc nhieu lan (xoa vat "MS_" cu roi dat lai).
-import unreal, sys, os, math
+import unreal, sys, os, math, re, json
 sys.dont_write_bytecode=True
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import importlib, ms; importlib.reload(ms)
@@ -16,22 +16,31 @@ for a in A.get_all_level_actors():
     if a.get_actor_label().startswith("MS_") and (cua_map(a) or not any(str(t).startswith("MS_MAP:") for t in a.get_editor_property("tags"))): A.destroy_actor(a)
 def passable(n): return ("Foliage" in n and "Turf" not in n) or n.startswith("Embers")
 # 1. va cham + Nanite
+fv=os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()),"SealPath","va_cham.ghi"); fv=fv if os.path.isfile(fv) else fv[:-4]+".json"; hop=json.load(open(fv)) if os.path.isfile(fv) else {}      # ten vat -> hinh va cham, nhap_map.py ghi
+ten=lambda s: re.sub("[^0-9A-Za-z]","_",s)
+def lam_phang(m):
+    """Tat Nanite, tinh va cham theo tung tam giac, chan ca hai mat."""
+    ns=m.get_editor_property("nanite_settings"); d=ns.enabled
+    if d: ns.enabled=False; m.set_editor_property("nanite_settings",ns)
+    bs=m.get_editor_property("body_setup")
+    if bs and bs.get_editor_property("collision_trace_flag")!=unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE: bs.set_editor_property("collision_trace_flag",unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE); d=True
+    # Unreal chi chan mat truoc cua tam giac: tuong vo hinh quay lung vao nguoi choi se di xuyen qua, nen bat ca hai mat
+    if bs and not bs.get_editor_property("double_sided_geometry"): bs.set_editor_property("double_sided_geometry",True); d=True
+    return d
+phang=0
 seen={}; n=[0,0]
-for a in A.get_all_level_actors():
+for a in sorted(A.get_all_level_actors(),key=lambda a: not cua_map(a)):      # vat cua map truoc, ban ban tu nhan ban sau: chung dung chung mot mo hinh
     if not isinstance(a,unreal.StaticMeshActor): continue
     c=a.static_mesh_component; m=c.static_mesh; nm=a.get_actor_label()
     if not m: continue
     if not m.get_path_name().startswith(("/Game/SealPath/Map/","/Game/SealPath/Blockers/")): continue   # vat va mo hinh rieng cua ban: khong dung vao
     if m.get_path_name() not in seen:
         seen[m.get_path_name()]=1
-        ns=m.get_editor_property("nanite_settings")
-        dirty=ns.enabled
-        if dirty: ns.enabled=False; m.set_editor_property("nanite_settings",ns)
-        bs=m.get_editor_property("body_setup")
-        if bs and bs.get_editor_property("collision_trace_flag")!=unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE:
-            bs.set_editor_property("collision_trace_flag",unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE); dirty=True
-        # Unreal chi chan mat truoc cua tam giac: tuong vo hinh quay lung vao nguoi choi se di xuyen qua, nen bat ca hai mat
-        if bs and not bs.get_editor_property("double_sided_geometry"): bs.set_editor_property("double_sided_geometry",True); dirty=True
+        dirty=lam_phang(m); v=hop.get(ten(nm)) if cua_map(a) else None; vc=unreal.load_asset(v) if v and eal.does_asset_exist(v) else None
+        if vc:
+            phang+=1
+            if lam_phang(vc): eal.save_loaded_asset(vc,False)
+        if m.get_editor_property("complex_collision_mesh")!=vc: m.set_editor_property("complex_collision_mesh",vc); dirty=True      # nhin da mon canh, cham vao khoi goc phang
         if dirty: eal.save_loaded_asset(m,False)
     if not cua_map(a): continue                    # ban nhan ban tu cay da cua map: giu nguyen cai dat cua ban
     c.set_editor_property("lighting_channels",unreal.LightingChannels(True,True,False))      # kenh 1: den chi chieu map, khong chieu nhan vat
@@ -41,7 +50,11 @@ for a in A.get_all_level_actors():
         c.set_visibility(False); a.set_actor_hidden_in_game(True); c.set_cast_shadow(False)
         c.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA,unreal.CollisionResponseType.ECR_IGNORE)
         c.set_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY,unreal.CollisionResponseType.ECR_IGNORE)
-L("va cham xong %.0fs"%(time.time()-t0)); L("xuyen qua %d, chan %d, luoi %d"%(n[0],n[1],len(seen)))
+L("va cham xong %.0fs"%(time.time()-t0)); L("xuyen qua %d, chan %d, luoi %d, va cham theo khoi goc %d/%d"%(n[0],n[1],len(seen),phang,len(hop)))
+if phang<len(set(hop.values())): L("CHU Y: %d hinh va cham khong gan duoc"%(len(set(hop.values()))-phang))
+if eal.does_directory_exist("/Game/SealPath/VaCham"):
+    for x in eal.list_assets("/Game/SealPath/VaCham",True):
+        if "/StaticMeshes/" in x and x.split(".")[0] not in hop.values(): eal.delete_asset(x)      # cua vat khong con trong map
 # anh la co: thu nho dan (mipmap) lam cac soi co manh o xa dinh thanh mang to, nen dung anh goc
 for x in eal.list_assets("/Game/SealPath/Map/seal_path/Textures",False):
     if x.split(".")[-1].startswith(("atlas","litter")):

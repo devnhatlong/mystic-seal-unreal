@@ -39,9 +39,11 @@ float3 d=float3(along*.96-across*.28+fx,along*.28+across*.96,fz*.7-(lim-sqrt(max
 // co re quanh doan thang tu nhan vat toi vet phia sau (dai nhat 1.5 m)
 float3 P=float3(NhanVat.x,-NhanVat.y,NhanVat.z)*.01; float2 V=float2(Vet.x,-Vet.y)*.01-P.xy; V*=min(1,1.5/max(length(V),.001));
 float2 r=float2(x,y)-goc-P.xy; float k=saturate(dot(r,V)/max(dot(V,V),.01)); r-=V*k;
-float l=sqrt(dot(r,r)+.04), f=saturate((1.25-l)/.8);
+float l=sqrt(dot(r,r)+.04), f=saturate((.85-l)/.6);                                                // xa hon 0.65-0.85 m thi khong dung toi
 f=f*f*(3-f*2)*(1-k*.75)*GatCo*NhanVat.w*saturate(2.2-abs(z-P.z-.4)*1.4);
-d*=max(0,1-f*saturate(q*3)*.8); d.xy+=r/l*clamp(q,0,.8)*f; d.z-=max(q,0)*f*.52;
+// nghieng = canh co nga ngang bao nhieu phan chieu cao (GatCo=1: mot nua), ngon ha xuong theo cung tron; rieng co ngay duoi chan bi dap thap them
+float nghieng=min(f*.5,.95);
+d*=max(0,1-f*saturate(q*3)*.5); d.xy+=r/l*clamp(q,0,.8)*nghieng; d.z-=max(q,0)*min(1-sqrt(1-nghieng*nghieng)+f*saturate((.45-l)/.2)*.3,.9);
 return float3(d.x,-d.y,d.z)*100;"""
 
 def tai(p,tao):
@@ -84,6 +86,13 @@ def vat_lieu(mpc):
     for n,x in vao:
         if not mel.connect_material_expressions(x,"",cu,n): raise RuntimeError("Khong noi duoc "+n)
     if not mel.connect_material_property(cu,"",unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET): raise RuntimeError("Khong noi duoc World Position Offset")
+    # la hai mat: Unreal lat phap tuyen o mat sau lam mat sau toi den; nhan them dau cua mat de hai mat sang nhu nhau (LaHaiMat = 1: la, 0: vo cay, vai)
+    MN=unreal.MaterialProperty.MP_NORMAL; nm=mel.get_material_property_input_node(M,MN)
+    if not nm: raise RuntimeError("Khong thay nut Normal")
+    ra=mel.get_material_property_input_node_output_name(M,MN)
+    dau=E(unreal.MaterialExpressionTwoSidedSign,3400); hm=E(unreal.MaterialExpressionScalarParameter,3500,parameter_name="LaHaiMat",group="Gio",default_value=0.)
+    lp=mel.create_material_expression(M,unreal.MaterialExpressionLinearInterpolate,-600,3400); lp.set_editor_property("const_a",1.); nh=mel.create_material_expression(M,unreal.MaterialExpressionMultiply,-300,3400)
+    if not (mel.connect_material_expressions(dau,"",lp,"B") and mel.connect_material_expressions(hm,"",lp,"Alpha") and mel.connect_material_expressions(nm,ra,nh,"A") and mel.connect_material_expressions(lp,"",nh,"B") and mel.connect_material_property(nh,"",MN)): raise RuntimeError("Khong noi duoc phap tuyen hai mat")
     M.set_editor_property("max_world_position_offset_displacement",LECH)
     mel.recompile_material(M); eal.set_metadata_tag(M,"PhienBan",ma_ban(vat_lieu)); eal.save_loaded_asset(M,False)
     L("gio: vua dung lai cong thuc gio (M_CoCay). Mo Unreal xem co: neu co, cay thanh mau xam va dung yen la HLSL trong gio.py viet sai"); return M
@@ -106,7 +115,7 @@ def ban_gio(M,n,goc):
         t=mel.get_material_instance_texture_parameter_value(m,k)
         if t: mel.set_material_instance_texture_parameter_value(mi,k,t)
     for k in mel.get_static_switch_parameter_names(m): mel.set_material_instance_static_switch_parameter_value(mi,k,mel.get_material_instance_static_switch_parameter_value(m,k))
-    mel.set_material_instance_scalar_parameter_value(mi,"Rung",rung(n)); mel.set_material_instance_scalar_parameter_value(mi,"CoGoc",float(goc))
+    mel.set_material_instance_scalar_parameter_value(mi,"Rung",rung(n)); mel.set_material_instance_scalar_parameter_value(mi,"CoGoc",float(goc)); mel.set_material_instance_scalar_parameter_value(mi,"LaHaiMat",float(n.startswith("Plant")))
     mel.update_material_instance(mi); eal.save_loaded_asset(mi,False); return mi
 
 def blueprint(mpc):
