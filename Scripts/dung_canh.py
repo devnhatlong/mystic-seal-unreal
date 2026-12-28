@@ -168,7 +168,10 @@ w=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(); 
 if ws.get_editor_property("kill_z")<-1e6: ws.set_editor_property("kill_z",-6000.)      # chi dat khi con mac dinh, khong de len so ban da chinh
 # 7. gio va co re
 gio.lam(put,so_gio)
-# 8. la va bui bay o khu tuong
+# 8. co tung soi (Foliage)
+import co_soi; importlib.reload(co_soi); ghi_so_co=co_soi.lam(imp_file)
+# 9. la va bui bay o khu tuong
 import la_bay; importlib.reload(la_bay); la_bay.lam(put,imp_file)
 if not les().save_current_level(): raise RuntimeError("Khong luu duoc level")
+ghi_so_co()                      # sau khi level da luu, de so va level khop nhau
 L("luu xong")

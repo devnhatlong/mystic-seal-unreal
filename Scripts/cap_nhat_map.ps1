@@ -67,7 +67,9 @@ if (Test-Path $noiDung) {
     Write-Host "DUNG MO UNREAL cho toi khi thay chu XONG: mo giua chung thi co hien thanh tam trang, da hien o ca ro, va lan cap nhat nay bi loi."
     Write-Host "== Sao luu ban dang co: $luu"
     Copy-ThuMuc $noiDung "$luu.dang_chep"
-    Rename-Item "$luu.dang_chep" $luu
+    for ($i = 1; ; $i++) {      # vua chep xong, chuong trinh diet virus hoac VS Code co the con dang doc thu muc nay: doi roi thu lai
+        try { Rename-Item "$luu.dang_chep" $luu -ErrorAction Stop; break } catch { if ($i -ge 20) { throw "Khong doi ten duoc ban sao luu $luu.dang_chep: $($_.Exception.Message)" }; Start-Sleep 1 }
+    }
     Set-Content $danhDau $luu -Encoding utf8
 }
 $dat = $false
@@ -89,4 +91,5 @@ try {
 foreach ($l in 'SealPath', 'DungCanh') {
     Get-ChildItem $kho -Directory | Where-Object { $_.Name -match "^${l}_\d{8}_\d{6}$" } | Sort-Object Name -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force
 }
+Get-ChildItem $kho -Directory -Filter '*.dang_chep' | Remove-Item -Recurse -Force      # ban chep do cua lan bi ngat truoc
 Write-Host 'XONG. Mo MysticSealUE.uproject de xem.'

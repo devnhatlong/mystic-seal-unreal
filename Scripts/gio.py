@@ -37,13 +37,14 @@ float fx=sin(x*11+y*7+z*5+T*58)*tw, fz=sin(x*5+y*9+z*13-T*46)*tw, grass=saturate
 float a=lerp(1,1/sqrt((along*along+across*across)/(lim*lim*.72)+1),grass); along*=a; across*=a;
 float3 d=float3(along*.96-across*.28+fx,along*.28+across*.96,fz*.7-(lim-sqrt(max(lim*lim-along*along-across*across,0)))*grass-along*big*bao*.38);     // cay nga ve phia nao thi ngon ha xuong phia do
 // co re quanh doan thang tu nhan vat toi vet phia sau (dai nhat 1.5 m)
-float3 P=float3(NhanVat.x,-NhanVat.y,NhanVat.z)*.01; float2 V=float2(Vet.x,-Vet.y)*.01-P.xy; V*=min(1,1.5/max(length(V),.001));
+float chay; float3 P=float3(NhanVat.x,-NhanVat.y,NhanVat.z)*.01; float2 V=float2(Vet.x,-Vet.y)*.01-P.xy; chay=saturate(length(V)*1.3); V*=min(1,1.5/max(length(V),.001));
 float2 r=float2(x,y)-goc-P.xy; float k=saturate(dot(r,V)/max(dot(V,V),.01)); r-=V*k;
-float l=sqrt(dot(r,r)+.04), f=saturate((.85-l)/.6);                                                // xa hon 0.65-0.85 m thi khong dung toi
+float l=sqrt(dot(r,r)+.04), f=saturate((.78-l)/.56);                                               // xa hon 0.65-0.85 m thi khong dung toi
 f=f*f*(3-f*2)*(1-k*.75)*GatCo*NhanVat.w*saturate(2.2-abs(z-P.z-.4)*1.4);
-// nghieng = canh co nga ngang bao nhieu phan chieu cao (GatCo=1: mot nua), ngon ha xuong theo cung tron; rieng co ngay duoi chan bi dap thap them
-float nghieng=min(f*.5,.95);
-d*=max(0,1-f*saturate(q*3)*.5); d.xy+=r/l*clamp(q,0,.8)*nghieng; d.z-=max(q,0)*min(1-sqrt(1-nghieng*nghieng)+f*saturate((.45-l)/.2)*.3,.9);
+// nghieng = canh co nga ngang bao nhieu phan chieu cao (GatCo=1: mot phan ba), ngon ha xuong theo cung tron; rieng co ngay duoi chan bi dap thap them
+float nghieng=min(f*.34,.9);
+d*=max(0,1-f*saturate(q*3)*.35); d.xy+=r/l*clamp(q,0,.8)*nghieng; d.z-=max(q,0)*min(1-sqrt(1-nghieng*nghieng)+f*saturate((.42-l)/.2)*.22,.9);
+d.xy+=float2(sin(t*25+x*9+y*4),cos(t*22+y*8-x*5))*clamp(q,0,.6)*.06*f*chay;                // la rung nhe khi nhan vat dang di qua, dung lai thi thoi
 return float3(d.x,-d.y,d.z)*100;"""
 
 def tai(p,tao):

@@ -25,12 +25,13 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | `Content/SealPath/VaCham` | Hình va chạm của đá: khối góc phẳng, không hiện ra. Nhìn thì đá mòn cạnh, nhưng chân nhân vật chạm vào khối phẳng này để không vướng mép vát nhỏ |
 | `Content/SealPath/Sky` | Bầu trời, tia sáng, màn sương |
 | `Content/SealPath/Gio` | Gió, cỏ rẽ và lá bay: vật liệu cỏ cây `MI_Gio_...`, lá `MI_LaBay`, bụi `MI_BuiBay`, Blueprint `BP_Gio` |
+| `Content/SealPath/Co` | Cỏ từng sợi: 12 mẫu khóm trong `Mau`, vật liệu `M_SoiCo`, và các `FT_...` để quét cỏ bằng tay |
 | `Content/ThirdPerson` | Nhân vật mẫu của Unreal |
 | `Scripts` | Script nhập map và dựng ánh sáng |
 
 ## Gió và cỏ rẽ
 
-Cỏ, bụi, dây leo, cờ rách và cây tự đung đưa. Cỏ và bụi thấp ngả ra quanh chân nhân vật, rồi dựng lại sau khi đi qua. Sân trước và cầu có gió nhẹ; qua cổng vườn, tới mỏm đá có tượng thì gió mạnh dần thành gió lớn, cây bị ghì theo từng cơn giật, lá khô và bụi bay ngang.
+Cỏ, bụi, dây leo, cờ rách và cây tự đung đưa. Khi nhân vật đi qua, cỏ và bụi thấp rung nhẹ và ngả nhẹ ra quanh chân, rồi dựng lại; nhân vật dừng thì cỏ thôi rung. Sân trước và cầu có gió nhẹ; qua cổng vườn, tới mỏm đá có tượng thì gió mạnh dần thành gió lớn, cây bị ghì theo từng cơn giật, lá khô và bụi bay ngang.
 
 **Chỉnh mạnh nhẹ:** trong **Outliner** tìm `MS_Gio`, bấm vào đó, rồi ở khung **Details** mở mục **Gio**:
 
@@ -52,6 +53,31 @@ Chỉnh xong nhấn `Ctrl + S`. Các số này được giữ khi cập nhật m
 - **Công thức gió** nằm ở biến `HLSL` trong `Scripts/gio.py`. Sửa xong thì chạy lệnh cập nhật với `-ChiDungCanh`. Nếu mở Unreal thấy cỏ cây màu xám và đứng yên thì công thức đang viết sai.
 - **Lá bay** nằm trong `Scripts/la_bay.py`, chỉ hiện ở khu tượng. Lá nhiều hay ít còn tùy sức gió: `Suc Gio` nhân `Gio Khu Tuong` dưới 0.9 thì không có lá, từ 2.2 trở lên thì đủ lá.
 - **Vật liệu mới cho cây cỏ:** hãy chép từ vật liệu có sẵn (`Bark`, `DryGrass`, `Plant...`) và giữ tên Blender tự đặt như `Bark.001`. Đặt tên khác hẳn thì vật đó sẽ đứng yên, lệnh cập nhật có dòng `CHU Y` báo.
+
+## Cỏ từng sợi
+
+Cỏ trong map là những sợi cỏ thật, trải thành bốn lớp:
+
+| Tên | Là gì |
+| --- | --- |
+| `FT_Tham_1`..`3` | Sợi ngắn 7–21 cm, che kín mặt đất. Chỉ hiện trong khoảng 24 m quanh góc nhìn |
+| `FT_Soi_1`..`4` | Sợi vừa 20–50 cm, lẫn vài sợi cao hơn |
+| `FT_Cao_1`, `2` | Khóm cao 50–90 cm, có cọng mang bông |
+| `FT_Bui_1`..`3` | Bụi nhỏ, sợi tỏa ra từ một gốc |
+
+**Quét thêm hoặc xóa cỏ bằng tay**
+
+1. Ở góc trên bên trái, đổi **Selection Mode** thành **Foliage** (phím tắt `Shift + 3`).
+2. Bấm chọn các loại `FT_...` muốn quét trong danh sách. Nên chọn cả `Tham` lẫn `Soi` để có sợi thấp sợi cao.
+3. Chọn **Paint** rồi giữ chuột trái quét lên mặt đất. Giữ thêm `Shift` khi quét thì xóa cỏ. Phím `[` và `]` thu nhỏ, phóng to cọ.
+4. Đổi lại **Selection Mode** (`Shift + 1`), nhấn `Ctrl + Shift + S` để lưu hết.
+
+Cỏ bạn quét thêm, và khóm bạn đã dời, xoay hay phóng to, được giữ khi cập nhật map; chỗ bạn đã xóa cỏ thì lần sau cũng không mọc lại. Muốn trả cỏ về đúng như trong Blender: đóng Unreal, xóa file `Content/SealPath/co_da_dat.ghi` rồi chạy lệnh cập nhật với `-ChiDungCanh`. Khi đó cỏ bạn quét bằng các loại `FT_...` có sẵn cũng mất.
+
+- **Đổi màu cỏ:** mở `MI_SoiCo_Tham`, `_Soi`, `_Cao`, `_Bui` trong `Content/SealPath/Co`, tick ô `Sang` rồi chỉnh (1 là mặc định, lớn hơn là sáng hơn). Màu gốc, màu ngọn nằm ở biến `MAU_SAC` trong `Scripts/co_soi.py`.
+- **Cho cỏ ngắn hiện xa hơn:** trong `MI_SoiCo_Tham`, tick ô `Het` rồi tăng lên (24 là mặc định, tính bằng mét), đồng thời tăng **Cull Distance** của `FT_Tham_1`..`3` cho khớp (2400 là 24 m). Càng xa càng nặng máy.
+- **Nếu lệnh báo "Level SealPath va so co_da_dat.ghi khong cung mot lan cap nhat":** bạn đã trả lại riêng một file từ bản sao lưu. Hãy trả lại cả thư mục `Content/SealPath`.
+- **Đổi chỗ mọc, chiều cao, độ dày:** sửa `blender/seal_path/blades.py` bên thư mục Blender.
 
 ## Sửa map trong Blender rồi cập nhật
 
@@ -95,6 +121,8 @@ Lệnh này lấy hình, vật liệu, đèn, bầu trời và điểm xuất ph
 
 Project tắt Lumen, Nanite và Virtual Shadow Map vì card đồ họa 4 GB. Các dòng này nằm ở đầu mục `RendererSettings` trong `Config/DefaultEngine.ini`.
 
-Bóng cỏ cây từ đèn điểm được giữ lại thay vì vẽ lại mỗi khung hình (`r.Shadow.CacheWPOPrimitives=1`), nhờ vậy có gió mà vẫn chạy khoảng 46–55 khung hình/giây ở cỡ gần Full HD. Bóng từ ánh trăng vẫn động theo gió.
+Bóng cỏ cây từ đèn điểm được giữ lại thay vì vẽ lại mỗi khung hình (`r.Shadow.CacheWPOPrimitives=1`), nhờ vậy có gió mà vẫn chạy khoảng 56–60 khung hình/giây ở cỡ gần Full HD. Bóng từ ánh trăng vẫn động theo gió.
+
+Khử răng cưa dùng TSR ở mức nhẹ (`r.AntiAliasingMethod=4`). Cách cũ (`2`) nhanh hơn chút nhưng để lại vệt bạc sau lưng nhân vật khi chạy trước cỏ cây.
 
 Bộ nhớ đệm của Unreal đặt ở `E:/UnrealEngine/DDC`. Đổi máy thì sửa dòng `DataPath` trong cùng file.

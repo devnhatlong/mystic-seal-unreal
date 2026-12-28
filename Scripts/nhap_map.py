@@ -17,7 +17,7 @@ for f in DST:
     h=open(p,"rb").read(12)
     if h[:4]!=b"glTF" or struct.unpack("<I",h[8:12])[0]!=os.path.getsize(p): raise RuntimeError("File hong hoac chua tai du (Git LFS?): "+p)
 # 2. go vat cu cua map, ghi nho vat lieu cua map ma ban da gan cho vat rieng
-def so_co(): return sum(c.get_instance_count() for a in A.get_all_level_actors() if isinstance(a,unreal.InstancedFoliageActor) for c in a.get_components_by_class(unreal.InstancedStaticMeshComponent))
+def so_co(): return sum(c.get_instance_count() for a in A.get_all_level_actors() if isinstance(a,unreal.InstancedFoliageActor) for c in a.get_components_by_class(unreal.InstancedStaticMeshComponent) if not (c.static_mesh and c.static_mesh.get_path_name().startswith("/Game/SealPath/Co/")))      # khong dem co cua co_soi.py
 gan=[]; luoi_rieng={}; co=0
 if eal.does_asset_exist(MAP):
     if not les().load_level(MAP): raise RuntimeError("Khong mo duoc level")
@@ -31,7 +31,9 @@ if eal.does_asset_exist(MAP):
             m0=c.static_mesh if isinstance(c,unreal.StaticMeshComponent) else None
             if m0 and m0.get_path_name().startswith("/Game/SealPath/Map/"): luoi_rieng.setdefault(m0.get_path_name(),(a.get_actor_label(),[q.get_path_name() for q in c.get_materials() if q]))
     L("bo %d vat cu"%n)
-else: les().new_level(MAP,False)
+else:
+    les().new_level(MAP,False); x=os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()),"SealPath","co_da_dat.ghi")
+    if os.path.isfile(x): os.remove(x)      # level moi: chua co khom co nao, so cu se lam script tuong ban da xoa het
 # 3. xoa vat lieu va anh cu: Unreal bo qua chung khi nhap de, nen mau moi se khong sang. Chi xoa thu lan truoc script da nhap
 SO=os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()),"SealPath","da_nhap.ghi")      # khong dat duoi .json: Unreal tuong la du lieu moi va hoi nhap moi lan mo
 CU=SO[:-4]+".json"      # ten cu
@@ -92,6 +94,8 @@ moi|=set(nhap)|{x.split(".")[0] for d in DST.values() for x in eal.list_assets(d
 hong=[x for x in sorted(moi) if not eal.save_asset(x,False)]
 if hong or not les().save_current_level(): raise RuntimeError("Khong luu duoc %s"%hong[:5])
 json.dump(sorted(nhap),open(SO,"w"),indent=0); json.dump(vc,open(os.path.join(os.path.dirname(SO),"va_cham.ghi"),"w"),indent=0)      # dung_canh.py doc file nay
+with open(GLB+"seal_path.glb","rb") as b: ma=zlib.crc32(b.read())
+json.dump(ma,open(os.path.join(os.path.dirname(SO),"ban_map.ghi"),"w"))      # map dang nam trong Unreal la ban nao: co_soi.py chi rai lai co khi cho moc di cung ban nay
 for f in (CU,os.path.join(os.path.dirname(SO),"va_cham.json")):
     if os.path.isfile(f): os.remove(f)
 L("luu xong %d mo hinh, vat lieu, anh; gan lai %d vat lieu cho vat rieng; giu %d vat lieu/anh rieng; co ban to %d cay"%(len(moi),len(gan),len(cua_ban),co))
