@@ -79,6 +79,30 @@ Cỏ bạn quét thêm, và khóm bạn đã dời, xoay hay phóng to, được
 - **Nếu lệnh báo "Level SealPath va so co_da_dat.ghi khong cung mot lan cap nhat":** bạn đã trả lại riêng một file từ bản sao lưu. Hãy trả lại cả thư mục `Content/SealPath`.
 - **Đổi chỗ mọc, chiều cao, độ dày:** sửa `blender/seal_path/blades.py` bên thư mục Blender.
 
+## Boss 1: Quái Giáp
+
+Boss đứng ở sân ấn trước tượng, quay mặt về phía người chơi đi tới. Hiện boss mới đứng thở, chưa biết đuổi hay đánh. Người chơi không đi xuyên qua thân, chân và khiên được; đao và các tay thì vẫn xuyên qua.
+
+| Muốn đổi | Sửa ở đâu |
+| --- | --- |
+| Chỗ đứng, hướng nhìn | Trong **Outliner** chọn `Boss1_QuaiGiap` (thư mục `Boss`) rồi kéo, xoay |
+| Độ sáng của đèn chiếu boss | Mở `Content/Boss/Boss1_QuaiGiap/BP_Boss1_QuaiGiap`, chọn `DenMat` (trước mặt), `DenVienLanh` (viền sau lưng) hoặc `DenCong` (ánh vàng phía cổng), chỉnh **Intensity**. Ba đèn này chỉ chiếu boss, không đổi ánh sáng của map |
+| Độ sáng của một phần thân | Mở `Content/Boss/Boss1_QuaiGiap/VatLieu/MI_...`, chỉnh `SangMau` (lớn hơn là sáng hơn) |
+| Than đỏ trong khe mai | Mở `Content/Boss/Boss1_QuaiGiap/VatLieu/MI_mai_trong`, chỉnh `SangLua` (0 là tắt) |
+| Hình dáng, màu, động tác | `blender/boss/boss_1_quai_giap` bên project Blender |
+
+**Cập nhật boss sau khi sửa trong Blender:** đóng Unreal, rồi chạy ở thư mục project này:
+
+```powershell
+& "D:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\MysticSealUE.uproject" -run=pythonscript "-script=$PWD\Scripts\boss_1_quai_giap.py" -unattended -nullrhi
+```
+
+Lệnh này nhập lại mô hình, ảnh và động tác; chỗ đứng và `SangMau` bạn đã chỉnh được giữ nguyên. Riêng ba đèn và các khối chặn trong Blueprint trở về số ghi ở `DEN` và `CHAN` đầu file `Scripts/boss_1_quai_giap.py`, muốn giữ lâu dài thì sửa ở đó.
+
+Mô hình, bộ xương và động tác được bỏ đi rồi nhập mới. Nếu sau này bạn dùng chúng ở Blueprint hay động tác khác, lệnh sẽ dừng lại và ghi tên các file đó, không xóa gì.
+
+Lệnh cập nhật map không đụng tới boss.
+
 ## Sửa map trong Blender rồi cập nhật
 
 Lưu file `.blend`, đóng Unreal, rồi chạy lệnh dưới. **Đừng mở lại Unreal cho tới khi thấy chữ `XONG`**: mở giữa chừng thì cỏ hiện thành tấm trắng, đá hiện ô ca rô, và lần cập nhật đó bị lỗi (bản cũ được trả lại, không mất gì).
