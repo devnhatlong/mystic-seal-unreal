@@ -86,6 +86,7 @@ Boss đứng ở sân ấn trước tượng, quay mặt về phía người ch�
 | Muốn đổi | Sửa ở đâu |
 | --- | --- |
 | Chỗ đứng, hướng nhìn | Trong **Outliner** chọn `Boss1_QuaiGiap` (thư mục `Boss`) rồi kéo, xoay |
+| Kích thước | Số `CO_BOSS` trong `blender/boss/boss_1_quai_giap/khung.py` bên project Blender, xem mục **Kích thước hai boss** trong README bên đó |
 | Độ sáng của đèn chiếu boss | Mở `Content/Boss/Boss1_QuaiGiap/BP_Boss1_QuaiGiap`, chọn `DenMat` (trước mặt), `DenVienLanh` (viền sau lưng) hoặc `DenCong` (ánh vàng phía cổng), chỉnh **Intensity**. Ba đèn này chỉ chiếu boss, không đổi ánh sáng của map |
 | Độ sáng của một phần thân | Mở `Content/Boss/Boss1_QuaiGiap/VatLieu/MI_...`, chỉnh `SangMau` (lớn hơn là sáng hơn) |
 | Than đỏ trong khe mai | Mở `Content/Boss/Boss1_QuaiGiap/VatLieu/MI_mai_trong`, chỉnh `SangLua` (0 là tắt) |

@@ -3,18 +3,20 @@
 # Chay khi da dong Unreal:  UnrealEditor-Cmd.exe MysticSealUE.uproject -run=pythonscript -script=Scripts/boss_1_quai_giap.py
 # Dat bien BOSS_SANG_MOI=1 truoc khi chay neu muon dua SangMau cua moi vat lieu ve bang SANG ben duoi; binh thuong so da chinh trong Unreal duoc giu nguyen.
 # Tat ca nam trong Content/Boss/Boss1_QuaiGiap, ngoai Content/SealPath, nen lenh cap nhat map khong dung toi. Chay lai thi nhap lai mo hinh, cho dung boss ban da keo di van giu nguyen.
-import unreal, os, glob
+import unreal, os, re, glob
 eal=unreal.EditorAssetLibrary; at=unreal.AssetToolsHelpers.get_asset_tools(); mel=unreal.MaterialEditingLibrary
 G="/Game/Boss/Boss1_QuaiGiap/"; MAP="/Game/SealPath/Maps/SealPath"; TEN="Boss1_QuaiGiap"
 HERE=os.path.dirname(os.path.abspath(__file__)); GOC=os.path.join(HERE,"..","..")
 BL=os.environ.get("BOSS_NGUON") or next((os.path.join(GOC,d) for d in ("mystic-seal-blender","mystic-seal") if os.path.isdir(os.path.join(GOC,d))),"")
 NGUON=os.path.join(BL,"blender","boss","boss_1_quai_giap")
 FBX=os.environ.get("BOSS_FBX") or os.path.join(NGUON,"boss_1_quai_giap.fbx"); TEX=os.path.join(NGUON,"tex")
+TO=float(re.search(r"^CO_BOSS *= *([\d.]+)",open(os.path.join(NGUON,"khung.py"),encoding="utf-8").read(),re.M).group(1))      # boss to gap may lan so do goc: chi sua o khung.py ben Blender, xuat lai FBX roi chay lai file nay. Moi so do duoi day la so do goc, luc dung moi nhan TO
 CHO=unreal.Vector(-3600,-8450,-60.2); HUONG=90.      # giua san an, truoc tuong, mat nhin ra loi nguoi choi di toi (+Y)
 HO=2.15                                            # Unreal luon giu khoi va cham cach san chung nay, ha mo hinh xuong bu lai cho chan cham san
-CAO,RONG=215.,215.                                  # nua chieu cao va ban kinh khoi va cham quanh than. Khien va sau chan co khoi chan rieng (CHAN)
+CAO,RONG=215.*TO,215.*TO                            # nua chieu cao va ban kinh khoi va cham quanh than. Khien va sau chan co khoi chan rieng (CHAN)
 CAO_BAN_1=172.                                      # chieu cao khoi va cham cua ban boss dau tien, luc chua ghi the CAO= len boss trong map
 # khoi chan rieng: ten: (vi tri tinh tu giua khoi va cham, xoay quanh truc dung, nua kich thuoc). Hop cho khien, cot tron (ban kinh, nua cao) cho chan
+CAO_MO_HINH=293.                                    # chieu cao mo hinh theo so do goc, de bao khi FBX va CO_BOSS khong cung co
 CHAN={"ChanKhien":((130,-195,-76),-35.5,(14,62,130)),**{"ChanChan%d"%i:((x,y,-125),0,(30,90)) for i,(x,y) in enumerate(((71,202),(136,-136),(-50,228),(-52,-220),(-174,150),(-174,-150)))}}
 # den rieng cua boss (kenh 2: chi chieu boss, khong doi anh sang map). ten: (vi tri, diem nhin) tinh tu giua khoi va cham, X la huong mat, Y la ben phai boss; cd, mau, do bong
 DEN={"DenMat":((680,40,190),(60,0,-45),165.,(.95,.93,.92),True),"DenVienLanh":((-460,470,370),(0,0,-20),240.,(.5,.82,1.),True),"DenCong":((-160,-700,130),(0,0,-30),60.,(1.,.78,.42),False)}
@@ -125,7 +127,7 @@ def chan(b):
     """Khoi chan rieng cho khien va tung chan, de nguoi choi khong dung long vao trong."""
     lay=bo_phan(b); C=unreal.CollisionChannel; R=unreal.CollisionResponseType
     for n,(p,xoay,kt) in CHAN.items():
-        k=lay(n,unreal.BoxComponent if len(kt)==3 else unreal.CapsuleComponent); k.set_editor_property("relative_location",unreal.Vector(*p)); k.set_editor_property("relative_rotation",unreal.Rotator(0,0,xoay))
+        k=lay(n,unreal.BoxComponent if len(kt)==3 else unreal.CapsuleComponent); p,kt=[x*TO for x in p],[x*TO for x in kt]; k.set_editor_property("relative_location",unreal.Vector(*p)); k.set_editor_property("relative_rotation",unreal.Rotator(0,0,xoay))
         if len(kt)==3: k.set_editor_property("box_extent",unreal.Vector(*kt))
         else: k.set_editor_property("capsule_radius",kt[0]); k.set_editor_property("capsule_half_height",kt[1])
         k.set_collision_profile_name("BlockAllDynamic"); k.set_collision_response_to_channel(C.ECC_CAMERA,R.ECR_IGNORE); k.set_editor_property("can_character_step_up_on",unreal.CanBeCharacterBase.ECB_NO)
@@ -136,8 +138,8 @@ def den(b):
     lay=bo_phan(b)
     for n,(p,q,cd,mau,bong) in DEN.items():
         k=lay(n,unreal.SpotLightComponent)
-        p,q=unreal.Vector(*p),unreal.Vector(*q); k.set_editor_property("relative_location",p); k.set_editor_property("relative_rotation",unreal.MathLibrary.find_look_at_rotation(p,q)); k.set_editor_property("mobility",unreal.ComponentMobility.MOVABLE)
-        for a,v in (("intensity_units",unreal.LightUnits.CANDELAS),("intensity",cd),("light_color",unreal.Color(r=int(mau[0]*255),g=int(mau[1]*255),b=int(mau[2]*255),a=255)),("attenuation_radius",1100.),("outer_cone_angle",34.),("inner_cone_angle",20.),("source_radius",25.),("cast_shadows",bong),("lighting_channels",unreal.LightingChannels(False,False,True))): k.set_editor_property(a,v)
+        p,q=unreal.Vector(*p)*TO,unreal.Vector(*q)*TO; k.set_editor_property("relative_location",p); k.set_editor_property("relative_rotation",unreal.MathLibrary.find_look_at_rotation(p,q)); k.set_editor_property("mobility",unreal.ComponentMobility.MOVABLE)
+        for a,v in (("intensity_units",unreal.LightUnits.CANDELAS),("intensity",cd*TO*TO),("light_color",unreal.Color(r=int(mau[0]*255),g=int(mau[1]*255),b=int(mau[2]*255),a=255)),("attenuation_radius",1100.*TO),("outer_cone_angle",34.),("inner_cone_angle",20.),("source_radius",25.*TO),("cast_shadows",bong),("lighting_channels",unreal.LightingChannels(False,False,True))): k.set_editor_property(a,v)
     bao("den rieng",list(DEN))
 
 def luu(les):
@@ -160,5 +162,6 @@ def lam():
         n=str(s.get_editor_property("material_slot_name")); n=n[3:] if n.startswith("MB_") else n; s.set_editor_property("material_interface",I[n]) if n in I else thieu.append(n); ds.append(s)
     sk.set_editor_property("materials",ds); ban_nhe(sk); eal.save_loaded_asset(sk); eal.save_loaded_asset(an); eal.save_directory(G,True,True)
     bd=sk.get_bounds(); bao("mo hinh",sk.get_name(),"tam",bd.origin,"nua kich thuoc",bd.box_extent,"vat lieu",len(ds),"thieu",thieu,"| dong tac",an.get_name(),"%.2f s"%an.get_play_length())
+    t=bd.box_extent.z*2/CAO_MO_HINH; bao("mo hinh to gap %.2f lan so do goc, CO_BOSS = %g"%(t,TO),"" if abs(t/TO-1)<.08 else "KHONG KHOP: chay lai lap_rap.py --xuat ben Blender roi nhap lai")
     b=blueprint(sk,an); dat(b) if os.environ.get("BOSS_DAT","1")=="1" else None; bao("XONG")
 if __name__=="__main__": lam()
