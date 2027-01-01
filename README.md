@@ -7,13 +7,22 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 1. Nhấp đúp `MysticSealUE.uproject`.
 2. Bấm **Play** (`Alt + P`), rồi bấm chuột vào khung hình.
 
-| Phím | Tác dụng |
-| --- | --- |
-| `W A S D` | Đi |
-| Chuột | Xoay góc nhìn |
-| `Space` | Nhảy |
-| `Shift + F1` | Lấy lại con trỏ chuột |
-| `Esc` | Dừng chơi |
+| Phím | Cầm kiếm khiên | Tay không |
+| --- | --- | --- |
+| `W A S D` | Chạy | Chạy |
+| Giữ `F` | Chạy nhanh | Chạy nhanh |
+| Bấm `F` | Lăn theo hướng đang đi, đứng yên thì nhảy lùi | Như bên |
+| `Space` | Nhảy | Nhảy |
+| Chuột trái | Chém nhẹ, bấm tiếp để nối chuỗi 4 đòn | Đấm, đấm, đá |
+| `Shift` + chuột trái | Trọng kích. Giữ chuột để tụ lực, thả ra là chém | Đấm mạnh |
+| Chuột trái khi đang chạy nhanh, vừa lăn xong, đang ở trên không | Chém khi chạy, chém sau khi lăn, nhảy chém | |
+| Giữ chuột phải | Giơ khiên, đi chậm quanh địch | |
+| `Q` | Gạt đòn bằng khiên | |
+| `E` | Húc khiên | |
+| `X` | Cất kiếm khiên | Rút kiếm khiên |
+| Chuột | Xoay góc nhìn | |
+| `Shift + F1` | Lấy lại con trỏ chuột | |
+| `Esc` | Dừng chơi | |
 
 ## Thư mục
 
@@ -26,8 +35,53 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | `Content/SealPath/Sky` | Bầu trời, tia sáng, màn sương |
 | `Content/SealPath/Gio` | Gió, cỏ rẽ và lá bay: vật liệu cỏ cây `MI_Gio_...`, lá `MI_LaBay`, bụi `MI_BuiBay`, Blueprint `BP_Gio` |
 | `Content/SealPath/Co` | Cỏ từng sợi: 12 mẫu khóm trong `Mau`, vật liệu `M_SoiCo`, và các `FT_...` để quét cỏ bằng tay |
-| `Content/ThirdPerson` | Nhân vật mẫu của Unreal |
-| `Scripts` | Script nhập map và dựng ánh sáng |
+| `Content/NhanVat` | Nhân vật Hoang Hiệp, bộ động tác và phím đánh, xem mục **Nhân vật** |
+| `Content/ThirdPerson` | Nhân vật mẫu của Unreal. Nhân vật của game kế thừa camera và phần làm mượt khi bước lên bậc từ đây, nên đừng xóa |
+| `Scripts` | Script nhập map, nhập nhân vật và dựng ánh sáng |
+
+## Nhân vật
+
+Nhân vật đang điều khiển là **Hoang Hiệp**, dựng trong Blender (`blender/nhan_vat/hoang_hiep` bên project Blender). Mọi động tác nằm trên bộ xương Manny nên nhân vật sau này dùng lại được hết.
+
+| Trong `Content/NhanVat` | Nội dung |
+| --- | --- |
+| `HoangHiep/BP_HoangHiep` | Nhân vật: chỉ chọn mô hình, kiếm, khiên và chỗ đeo kiếm khiên |
+| `HoangHiep/SKM_HoangHiep`, `SM_Kiem`, `SM_Khien` | Mô hình người, kiếm, khiên |
+| `Chung/BP_NhanVatChung` | Cách đánh, lăn, đỡ, cất rút vũ khí. Nhân vật nào cũng là con của Blueprint này |
+| `Chung/ABP_NhanVat` | Đứng, đi, chạy, nhảy, giơ khiên |
+| `Chung/DongTac` | Các động tác |
+| `Chung/Phim` | Phím bấm, sửa trong `IMC_ChienDau` |
+
+| Muốn đổi | Sửa ở đâu |
+| --- | --- |
+| Tốc độ chạy, chạy nhanh, đi khi giơ khiên | Mở `BP_HoangHiep`, bấm **Class Defaults**, mục **Nhan vat**: `TocDoChay` (450), `TocDoNhanh` (680), `TocDoDo` (130), tính bằng cm/giây. Đổi nhiều thì chân sẽ trượt so với đất, vì bước chân chỉnh theo ba số này |
+| Bắt đầu game bằng tay không | Cùng chỗ đó, bỏ chọn `CoVuKhi` |
+| Phím bấm | `Chung/Phim/IMC_ChienDau` |
+| Lúc nào được nối đòn, được lăn | Trong `BP_NhanVatChung`, các ô `NoiDon`, `NoiLan` của nút **Dien**, tính theo khung (30 khung là 1 giây) |
+| Độ nhảy cao | `BP_HoangHiep`, chọn **Character Movement**, ô **Jump Z Velocity** |
+| Hình dáng, màu, động tác | Bên project Blender, rồi nhập lại như dưới đây |
+
+**Thêm nhân vật mới** (dựng trên bộ xương Manny, mô hình nhập với skeleton `SK_Mannequin`): chuột phải vào `BP_NhanVatChung`, chọn **Create Child Blueprint Class**. Mở Blueprint vừa tạo, chọn **Mesh** rồi đổi mô hình, và chọn `MeshKiem`, `MeshKhien` trong **Class Defaults**. Muốn điều khiển nhân vật đó thì mở `Content/ThirdPerson/Blueprints/BP_ThirdPersonGameMode` và đổi **Default Pawn Class**.
+
+**Nhập lại sau khi sửa trong Blender:** đóng Unreal. Ở thư mục `blender/nhan_vat/hoang_hiep` bên project Blender, xuất mô hình bằng lệnh đầu, hoặc xuất động tác bằng lệnh sau (không ghi tên nào là xuất tất cả):
+
+```powershell
+python chay.py xuat_unreal.py
+```
+
+```powershell
+python chay.py xuat_unreal.py --dong DanhManh
+```
+
+Rồi chạy `Scripts/nhan_vat.py` ở thư mục này để nhập vào:
+
+```powershell
+& "D:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\MysticSealUE.uproject" -run=pythonscript "-script=$("$PWD" -replace '\\','/')/Scripts/nhan_vat.py" -unattended
+```
+
+`Scripts/dieu_khien.py` là script đã dựng các Blueprint ở trên. Nó giữ nguyên Blueprint nào đang có, nên bạn cứ sửa thẳng trong Unreal.
+
+**Chưa có:** máu và sát thương, nên đòn đánh chưa làm boss bị thương. Các động tác trúng đòn, chết, đâm chí mạng, đâm lén, phản đòn, nhặt đồ, uống bình, ngồi nghỉ đã có trong `Chung/DongTac` nhưng chưa gắn vào phím hay tình huống nào.
 
 ## Gió và cỏ rẽ
 
