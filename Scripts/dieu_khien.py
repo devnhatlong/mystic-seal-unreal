@@ -52,11 +52,11 @@ def khong_gian_tron():
         a=unreal.get_editor_subsystem(unreal.AssetEditorSubsystem); a.open_editor_for_assets([b]); a.close_all_editors_for_asset(b)          # Unreal chi chia doan tron khi cua so soan thao mo len; thieu buoc nay nhan vat dung do dang goc khi di
         eal.save_loaded_asset(b,False); return b
     V=CHAY; cham=lambda t,x,that,y=0: (t,x,x/that,y)
-    def di_lai(ten,dau,dung):
-        M=[(dung,0,1,0),cham(dau+"Di",V["di"],141),cham(dau+"Chay",V["toc"],420),cham(dau+"ChayNhanh",V["nhanh"],650)]
-        for h,y in (("LenBac",DOC),("XuongBac",-DOC)): M+=[(dung,0,1,y),cham(dau+h,V["bac_di"],BAC[h],y),cham(dau+"Chay"+h,V["bac_chay"],BAC["Chay"+h],y),cham(dau+"Chay"+h,V["bac_nhanh"],BAC["Chay"+h],y)]
+    def di_lai(ten,dau,dung,nhip=1):          # nhip: dong tac dung dien nhanh may lan; no cang dai thi chan cang cham luc moi bat dau di
+        M=[(dung,0,nhip,0),cham(dau+"Di",V["di"],141),cham(dau+"Chay",V["toc"],420),cham(dau+"ChayNhanh",V["nhanh"],650)]
+        for h,y in (("LenBac",DOC),("XuongBac",-DOC)): M+=[(dung,0,nhip,y),cham(dau+h,V["bac_di"],BAC[h],y),cham(dau+"Chay"+h,V["bac_chay"],BAC["Chay"+h],y),cham(dau+"Chay"+h,V["bac_nhanh"],BAC["Chay"+h],y)]
         mot(ten,"Speed",M,(0,700),7,"DoDoc")
-    di_lai("BS_TayKhong","TayKhong_","TayKhong_DungTho"); di_lai("BS_CoKiem","","ChienDau")
+    di_lai("BS_TayKhong","TayKhong_","TayKhong_DungTho"); di_lai("BS_CoKiem","","DungTho",1.5)
     d=V["do"]; mot("BS_DoKhien","Direction",[("DiLui",-180,d/86),("DiTrai",-90,d/81),("DiToi",0,d/93),("DiPhai",90,d/81),("DiLui",180,d/86)],(-180,180),4)
 
 
@@ -116,7 +116,7 @@ def hoat_canh():
     p=CHUNG+"ABP_NhanVat"
     if eal.does_asset_exist(p): bao("giu ABP_NhanVat dang co"); return unreal.load_asset(p)
     bp=eal.duplicate_asset("/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed",p)
-    for v in ("CoVuKhi","DangDo","TatIK"): BT.add_variable(bp,v,"bool")
+    for v in ("CoVuKhi","DangDo","TatIK","SanSang"): BT.add_variable(bp,v,"bool")
     BT.add_variable(bp,"DoDoc","float")
     BL.compile_blueprint(bp); D=do_thi(bp); tim=lambda duoi: next(g for k,g in D.items() if k.endswith("."+duoi) and "__AnimFunc" not in k)
     def ket(g): return next(n for n in BT.find_nodes(g) if n.get_class().get_name()=="AnimGraphNode_StateResult")
@@ -134,7 +134,7 @@ def hoat_canh():
         n=nut(g,"Animation|BlendSpaces|BlendspacePlayer'%s'"%t,x,y); v=nut(g,"|Get"+bien,x-220,y); noi(v,bien,n,"X")
         if bien2: v=nut(g,"|Get"+bien2,x-220,y+60); noi(v,bien2,n,"Y")
         return n
-    g=tim("Idle"); don(g); noi(tron(g,"CoVuKhi",tron(g,"DangDo",dien(g,"DoKhien",-900,-200),dien(g,"ChienDau",-900,0),-600,-100),dien(g,"TayKhong_DungTho",-600,150),-300,0),"Pose",ket(g),"Result")
+    g=tim("Idle"); don(g); noi(tron(g,"CoVuKhi",tron(g,"DangDo",dien(g,"DoKhien",-900,-200),tron(g,"SanSang",dien(g,"ChienDau",-1200,0),dien(g,"DungTho",-1200,150),-900,0),-600,-100),dien(g,"TayKhong_DungTho",-600,150),-300,0,.3),"Pose",ket(g),"Result")
     g=tim("Walk / Run"); don(g)
     L=nut(g,"Animation|Blends|Layeredblendperbone",-900,-300); q=L.get_editor_property("node"); q.import_text('(LayerSetup=((BranchFilters=((BoneName="spine_01",BlendDepth=0)))),bMeshSpaceRotationBlend=True)'); L.set_editor_property("node",q)      # chan di theo dong tac, than tren giu the gio khien
     noi(chay(g,"BS_DoKhien",-1250,-350,"Direction"),"Pose",L,"BasePose"); noi(dien(g,"DoKhien",-1250,-150),"Pose",L,"BlendPoses_0")
@@ -198,6 +198,7 @@ BIEN=[("CoVuKhi","bool",True,1,"Dang cam kiem khien (bo chon: tay khong, kiem tr
       ("BatDau","float",0.,0,""),("MocDon","float",0.,0,"Tu luc nay duoc noi don danh"),("MocLan","float",0.,0,"Tu luc nay duoc lan, nhay, di"),("MocXong","float",0.,0,"Dien xong"),("HetQuay","float",0.,0,"Truoc luc nay con xoay nguoi theo phim di"),
       ("HuongQuay","Rotator",None,0,""),("Huong","Vector",None,0,"Huong phim di gan nhat"),("CoHuong","bool",False,0,"Dang bam phim di"),("Buoc","int",0,0,"Don thu may trong chuoi, dem tu 0"),("HanCombo","float",0.,0,"Truoc luc nay thi don sau noi tiep chuoi"),("TuLuc","int",0,0,"1: cho xem co giu phim khong, 2: dang tu luc"),
       ("GiuDanh","bool",False,0,""),("GiuManh","bool",False,0,""),("GiuDo","bool",False,0,""),("GiuNe","bool",False,0,""),("LucNe","float",0.,0,""),("ChayNhanh","bool",False,0,""),("DangDo","bool",False,0,"Dang gio khien"),("TatIK","bool",False,0,"Tat phan chinh ban chan theo mat dat"),
+      ("GiayGiuThe","float",1.,1,"Danh, do, lan xong thi giu the thu bao nhieu giay roi moi ha kiem ve dang tha long"),("SanSang","bool",False,0,"Dang giu the thu"),("HetThu","float",-10.,0,"Qua luc nay thi ha kiem"),("DangHaKiem","bool",False,0,"Dang dien VeDungTho"),("DangGioKhien","bool",False,0,"Dang dien GioKhienDung"),
       ("TocDoDi","float",CHAY["di"],1,"cm/giay, khi giu phim di bo"),("TocDoBacDi","float",CHAY["bac_di"],1,"cm/giay, di bo tren cau thang"),("TocDoBacChay","float",CHAY["bac_chay"],1,"cm/giay, chay tren cau thang"),("TocDoBacNhanh","float",CHAY["bac_nhanh"],1,"cm/giay, chay nhanh tren cau thang"),
       ("TocDoLeo","float",1.35,1,"Leo thang nhanh gap may lan dong tac goc"),("TocDoLeoNhanh","float",2.1,1,"Nhu tren, khi giu phim chay nhanh"),
       ("GiuDiBo","bool",False,0,""),("DoDoc","float",0.,0,"Do doc cau thang duoi chan x 100: + len, - xuong, 0 dat bang"),("TrongBac","float",0.,0,"Dang o tren cau thang bao nhieu phan, 0..1"),("TongZ","float",0.,0,""),("TongDoc","float",0.,0,""),("ZDo","float",0.,0,""),("BuBac","float",0.,0,"Do cao mat phang cau thang so voi day khoi va cham"),("ZChanTruoc","float",0.,0,""),("NhichBac","float",0.,0,"Nhich nguoi doc theo cau thang (cm) de ban chan roi dung giua mat bac"),
@@ -213,7 +214,7 @@ def ham():
     return [
     ("Dien",[("Ten","name"),("DongTacMoi",unreal.AnimSequence),("TuKhung","float"),("NoiDon","float"),("NoiLan","float"),("Tron","float")],[],"""
       (|SetHuongQuay (select (|GetCoHuong) (Math|Rotator|MakeRotfromX (|GetHuong)) (Transformation|GetActorRotation)))
-      (|SetMontage (Animation|Montage|PlaySlotAnimationasDynamicMontage :self """+AI+""" :Asset DongTacMoi :SlotNodeName "DefaultSlot" :BlendInTime Tron :BlendOutTime 0.25 :InPlayRate 1.0 :LoopCount 1 :BlendOutTriggerTime -1.0 :InTimeToStartMontageAt (/ TuKhung 30.0)))
+      (|SetMontage (Animation|Montage|PlaySlotAnimationasDynamicMontage :self """+AI+""" :Asset DongTacMoi :SlotNodeName "DefaultSlot" :BlendInTime (+ Tron (select (|GetSanSang) 0.0 0.06)) :BlendOutTime 0.25 :InPlayRate 1.0 :LoopCount 1 :BlendOutTriggerTime -1.0 :InTimeToStartMontageAt (/ TuKhung 30.0)))
       (|SetDongTac Ten) (|SetDangDien true) (|SetTatIK false) (|SetTuLuc 0) (|SetHanCombo 0.0)
       (bind now """+NOW+""")
       (|SetBatDau now) (|SetHetQuay (+ now 0.15))
@@ -415,6 +416,22 @@ def ham():
          (elif (|DuocRa :Ten (|GetCho)) (|ThucHien :Ten (|GetCho)) (|SetCho "None"))))
       (if (and (and (|GetDangDien) (not """+ROI+""")) (and (> now (+ (|GetMocLan) 0.08)) (or (|GetCoHuong) (and (|GetGiuDo) (|GetCoVuKhi))))) (|ThoiDien 0.25))
       (|SetDangDo (and (and (|GetGiuDo) (|GetCoVuKhi)) (and (not """+ROI+""") (not (|GetDangDien)))))
+      (bind ban (or (|GetDangDien) (or (|GetDangDo) """+ROI+""")))
+      (if (and (|GetDangHaKiem) (or ban (or (|GetCoHuong) (not (|GetCoVuKhi)))))
+        (if (not (|GetDangDien)) (Animation|Montage|MontageStop :self """+AI+""" :InBlendOutTime 0.2 :Montage (|GetMontage)))
+        (|SetDangHaKiem false))
+      (if (and (|GetDangGioKhien) (or (not (|GetDangDo)) (|GetCoHuong)))
+        (if (not (|GetDangDien)) (Animation|Montage|MontageStop :self """+AI+""" :InBlendOutTime 0.2 :Montage (|GetMontage)))
+        (|SetDangGioKhien false))
+      (if (and (|GetDangDo) (and (not (|GetSanSang)) (not (|GetCoHuong))))
+        (|SetMontage (Animation|Montage|PlaySlotAnimationasDynamicMontage :self """+AI+""" :Asset """+A_("GioKhienDung")+""" :SlotNodeName "DefaultSlot" :BlendInTime 0.12 :BlendOutTime 0.15 :InPlayRate 1.0 :LoopCount 1 :BlendOutTriggerTime -1.0 :InTimeToStartMontageAt 0.0))
+        (|SetDangGioKhien true))
+      (if ban (|SetHetThu (+ now (|GetGiayGiuThe)))
+       (elif (|GetCoHuong) (|SetHetThu -1.0)
+        (elif (and (and (|GetSanSang) (|GetCoVuKhi)) (and (not (|GetDangHaKiem)) (> now (|GetHetThu))))
+          (|SetMontage (Animation|Montage|PlaySlotAnimationasDynamicMontage :self """+AI+""" :Asset """+A_("VeDungTho")+""" :SlotNodeName "DefaultSlot" :BlendInTime 0.25 :BlendOutTime 0.3 :InPlayRate 1.0 :LoopCount 1 :BlendOutTriggerTime -1.0 :InTimeToStartMontageAt 0.0))
+          (|SetDangHaKiem true))))
+      (|SetSanSang (< now (+ (|GetHetThu) 0.3)))
       (Class|CharacterMovementComponent|SetBrakingDecelerationWalking :self """+GOI["mv"]+""" :BrakingDecelerationWalking (select (|GetGiuDiBo) 450.0 2000.0))
       (Class|CharacterMovementComponent|SetMaxWalkSpeed :self """+GOI["mv"]+""" :MaxWalkSpeed (select (|GetDangDo) (|GetTocDoDo) (Math|Float|Lerp (select (|GetChayNhanh) (|GetTocDoNhanh) (select (|GetGiuDiBo) (|GetTocDoDi) (|GetTocDoChay))) (select (|GetChayNhanh) (|GetTocDoBacNhanh) (select (|GetGiuDiBo) (|GetTocDoBacDi) (|GetTocDoBacChay))) (|GetTrongBac))))
       (Class|CharacterMovementComponent|SetOrientRotationtoMovement :self """+GOI["mv"]+""" :bOrientRotationToMovement (not (|GetDangDo)))
@@ -424,7 +441,7 @@ def ham():
       (if (== (|GetTrangThaiLeo) "None") (|MoiKhungThuong Giay)
        (else (|SetCoHuong (> (Math|Vector|VectorLengthXY (Pawn|Input|GetLastMovementInputVector)) 0.1)) (|MoiKhungLeo Giay)))
       (bind hc (ABP|Cast :Object """+AI+""")
-        (:then (ABP|SetCoVuKhi :self hc :CoVuKhi (|GetCoVuKhi)) (ABP|SetDangDo :self hc :DangDo (|GetDangDo)) (ABP|SetTatIK :self hc :TatIK (|GetTatIK)) (ABP|SetDoDoc :self hc :DoDoc (|GetDoDoc))))"""),
+        (:then (ABP|SetCoVuKhi :self hc :CoVuKhi (|GetCoVuKhi)) (ABP|SetDangDo :self hc :DangDo (|GetDangDo)) (ABP|SetTatIK :self hc :TatIK (|GetTatIK)) (ABP|SetSanSang :self hc :SanSang (|GetSanSang)) (ABP|SetDoDoc :self hc :DoDoc (|GetDoDoc))))"""),
     ]
 SOM={"Thang_Roi":24,"Thang_LenDinh":76}          # khung som nhat duoc di tiep khi roi thang
 

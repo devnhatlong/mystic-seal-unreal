@@ -59,6 +59,7 @@ Nhân vật đang điều khiển là **Hoang Hiệp**, dựng trong Blender (`b
 | Muốn đổi | Sửa ở đâu |
 | --- | --- |
 | Tốc độ chạy, chạy nhanh, đi khi giơ khiên | Mở `BP_HoangHiep`, bấm **Class Defaults**, mục **Nhan vat**: `TocDoChay` (450), `TocDoNhanh` (680), `TocDoDo` (130), tính bằng cm/giây. Đổi nhiều thì chân sẽ trượt so với đất, vì bước chân chỉnh theo ba số này |
+| Đánh xong bao lâu thì hạ kiếm | Cùng chỗ đó: `GiayGiuThe` (1 giây). Đứng không thì nhân vật thả lỏng. Vừa đánh, đỡ, lăn hoặc nhảy xong thì giữ thế thủ chừng này giây rồi bước chân hạ kiếm. Số 0 là hạ kiếm ngay |
 | Bắt đầu game bằng tay không | Cùng chỗ đó, bỏ chọn `CoVuKhi` |
 | Phím bấm | `Chung/Phim/IMC_ChienDau` |
 | Lúc nào được nối đòn, được lăn | Trong `BP_NhanVatChung`, các ô `NoiDon`, `NoiLan` của nút **Dien**, tính theo khung (30 khung là 1 giây) |
