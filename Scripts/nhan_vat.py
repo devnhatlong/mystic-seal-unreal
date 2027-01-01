@@ -13,7 +13,10 @@ ANH={"than","vat","tay","chan","dau","mat","vu_khi","choang","khan"}          # 
 HAI_MAT={"than","vat","tay","chan"}; VAI={"choang","khan"}                     # giap la vo mong: ve ca mat trong; ao choang, khan: mep rach theo kenh alpha
 SANG={}                                                                 # do sang ban dau cua tung vat lieu (1 la nhu trong Blender); sau do chinh o SangMau trong MI_...
 LAP={"DungTho","ChienDau","DoKhien","DiToi","DiLui","DiTrai","DiPhai","TrenKhong","Di","Chay","ChayNhanh"}; LAP|={"TayKhong_"+t for t in ("DungTho","Di","Chay","ChayNhanh","DiLui","DiTrai","DiPhai","TrenKhong","NgoiNghi")}
-DUNG_IM=LAP|{"NhayLen","TiepDat","TayKhong_NhayLen","TayKhong_TiepDat","GioKhien","HaKhien"}          # cac dong tac do may trang thai dien: goc dung tai cho, toc do do nhan vat lo. Con lai: goc tu di (root motion)
+BAC={d+t:h for d in ("","TayKhong_") for t,h in (("LenBac",.625),("XuongBac",-.625),("ChayLenBac",.625),("ChayXuongBac",-.625))}          # di tren cau thang: do doc (cao / sau) ghi vao duong cong DoDoc cua dong tac, CR_BanChan doc de chinh ban chan
+DUNG_YEN={"DungTho","ChienDau","DoKhien","TayKhong_DungTho"}          # duong cong DungYen = 1: dung giua cau thang thi CR_BanChan thu hai chan lai gan nhau
+LAP|=set(BAC)|{"Thang_Len","Thang_Xuong","Thang_Dung","Thang_DungP"}
+DUNG_IM=LAP|{"Thang_Bam","Thang_Roi","Thang_LenDinh","Thang_XuongDinh"}|{"NhayLen","TiepDat","TayKhong_NhayLen","TayKhong_TiepDat","GioKhien","HaKhien"}          # cac dong tac do may trang thai dien: goc dung tai cho, toc do do nhan vat lo. Con lai: goc tu di (root motion)
 bao=lambda *a: unreal.log_warning("HH "+" ".join(str(x) for x in a))
 
 
@@ -106,6 +109,14 @@ def dong_tac():
     for p in F:
         t=os.path.basename(p)[:-4]; a=unreal.load_asset(D+"/"+t); di=t not in DUNG_IM
         a.set_editor_property("enable_root_motion",di); a.set_editor_property("force_root_lock",not di); a.set_editor_property("loop",t in LAP)
+        for ten,so in [("DoDoc",BAC.get(t))]*(t in BAC)+[("DungYen",1.)]*(t in DUNG_YEN):
+            A=unreal.AnimationLibrary; F_=unreal.RawCurveTrackTypes.RCT_FLOAT
+            if not A.does_curve_exist(a,ten,F_): A.add_curve(a,ten,F_,False)
+            A.add_float_curve_key(a,ten,0.,so)
+        if t in BAC:          # LuoiBac: giua mat bac (theo dong tac) cach goc nhan vat bao nhieu cm o tung luc; BP_NhanVatChung.DoBac doc de canh cho chan roi dung giua bac
+            l=json.load(open(os.path.join(NGUON,"fbx","luoi_bac.json")))[t]; ten="LuoiBac"
+            if A.does_curve_exist(a,ten,F_): A.remove_curve(a,ten)
+            A.add_curve(a,ten,F_,False); A.add_float_curve_key(a,ten,0.,l["giua"]); A.add_float_curve_key(a,ten,a.get_play_length(),l["giua"]-l["vong"])
         if mau: a.set_preview_skeletal_mesh(mau) if hasattr(a,"set_preview_skeletal_mesh") else None
         eal.save_loaded_asset(a)
     bao("dong tac",len(F))

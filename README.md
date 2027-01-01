@@ -11,6 +11,7 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | --- | --- | --- |
 | `W A S D` | Chạy | Chạy |
 | Giữ `F` | Chạy nhanh | Chạy nhanh |
+| Giữ `Alt` trái | Đi bộ | Đi bộ |
 | Bấm `F` | Lăn theo hướng đang đi, đứng yên thì nhảy lùi | Như bên |
 | `Space` | Nhảy | Nhảy |
 | Chuột trái | Chém nhẹ, bấm tiếp để nối chuỗi 4 đòn | Đấm, đấm, đá |
@@ -18,7 +19,8 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | Chuột trái khi đang chạy nhanh, vừa lăn xong, đang ở trên không | Chém khi chạy, chém sau khi lăn, nhảy chém | |
 | Giữ chuột phải | Giơ khiên, đi chậm quanh địch | |
 | `Q` | Gạt đòn bằng khiên | |
-| `E` | Húc khiên | |
+| `E` | Húc khiên. Đứng gần thang thì leo thang | Leo thang |
+| `W`, `S` khi đang trên thang | Leo lên, leo xuống. Giữ thêm `F` thì leo nhanh | Như bên |
 | `X` | Cất kiếm khiên | Rút kiếm khiên |
 | Chuột | Xoay góc nhìn | |
 | `Shift + F1` | Lấy lại con trỏ chuột | |
@@ -36,8 +38,9 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | `Content/SealPath/Gio` | Gió, cỏ rẽ và lá bay: vật liệu cỏ cây `MI_Gio_...`, lá `MI_LaBay`, bụi `MI_BuiBay`, Blueprint `BP_Gio` |
 | `Content/SealPath/Co` | Cỏ từng sợi: 12 mẫu khóm trong `Mau`, vật liệu `M_SoiCo`, và các `FT_...` để quét cỏ bằng tay |
 | `Content/NhanVat` | Nhân vật Hoang Hiệp, bộ động tác và phím đánh, xem mục **Nhân vật** |
+| `Content/DoVat/Thang` | Thang gỗ leo được và chòi canh, xem mục **Cầu thang và thang leo** |
 | `Content/ThirdPerson` | Nhân vật mẫu của Unreal. Nhân vật của game kế thừa camera và phần làm mượt khi bước lên bậc từ đây, nên đừng xóa |
-| `Scripts` | Script nhập map, nhập nhân vật và dựng ánh sáng |
+| `Scripts` | Script nhập map, nhập nhân vật, đặt thang và dựng ánh sáng |
 
 ## Nhân vật
 
@@ -49,6 +52,7 @@ Nhân vật đang điều khiển là **Hoang Hiệp**, dựng trong Blender (`b
 | `HoangHiep/SKM_HoangHiep`, `SM_Kiem`, `SM_Khien` | Mô hình người, kiếm, khiên |
 | `Chung/BP_NhanVatChung` | Cách đánh, lăn, đỡ, cất rút vũ khí. Nhân vật nào cũng là con của Blueprint này |
 | `Chung/ABP_NhanVat` | Đứng, đi, chạy, nhảy, giơ khiên |
+| `Chung/CR_BanChan` | Đặt bàn chân đúng mặt đất và mặt bậc |
 | `Chung/DongTac` | Các động tác |
 | `Chung/Phim` | Phím bấm, sửa trong `IMC_ChienDau` |
 
@@ -82,6 +86,35 @@ Rồi chạy `Scripts/nhan_vat.py` ở thư mục này để nhập vào:
 `Scripts/dieu_khien.py` là script đã dựng các Blueprint ở trên. Nó giữ nguyên Blueprint nào đang có, nên bạn cứ sửa thẳng trong Unreal.
 
 **Chưa có:** máu và sát thương, nên đòn đánh chưa làm boss bị thương. Các động tác trúng đòn, chết, đâm chí mạng, đâm lén, phản đòn, nhặt đồ, uống bình, ngồi nghỉ đã có trong `Chung/DongTac` nhưng chưa gắn vào phím hay tình huống nào.
+
+## Cầu thang và thang leo
+
+**Cầu thang bậc:** không cần bấm gì. Nhân vật tự nhận ra bậc ở trước mặt, chuyển sang động tác lên hoặc xuống cầu thang và chỉnh bước cho bàn chân rơi vào giữa mặt bậc. Đánh, đỡ, lăn và nhảy trên cầu thang vẫn như trên đất bằng.
+
+Động tác làm cho bậc **cao 20 cm, sâu 32 cm**, đúng cỡ cầu thang đá trong map. Cầu thang mới nên theo cỡ này. Bậc khác cỡ vẫn đi được, nhưng chân sẽ không rơi đúng giữa bậc.
+
+**Thang leo:** map có một chòi canh gỗ với cái thang 12 thanh ở khoảng sân đổ nát giữa cầu gỗ và cầu dây, bên trái đường đi. Tới gần thì hiện chữ "E   Leo thang". Lên tới đỉnh, nhân vật tự trèo lên sàn; đứng trên sàn gần đầu thang rồi bấm `E` thì trèo xuống.
+
+**Thêm thang ở chỗ khác:**
+
+1. Kéo `Content/DoVat/Thang/BP_Thang` vào map, đặt sát mặt đất. Mũi tên đỏ chỉ về phía người leo.
+2. Trong **Details**, mục **Thang**, chỉnh `SoBac` là số thanh ngang: số chẵn, ít nhất là 8. Thang tự dài ra theo.
+3. Sàn trên đỉnh phải cao đúng (`SoBac` + 1) x 30 cm so với chân thang, mép sàn nằm sau thang 6 cm. Ví dụ 12 thanh thì sàn cao 3,9 m.
+
+| Muốn đổi | Sửa ở đâu |
+| --- | --- |
+| Tốc độ đi bộ, lên xuống cầu thang | `BP_HoangHiep`, **Class Defaults**, mục **Nhan vat**: `TocDoDi` (140), `TocDoBacDi` (75), `TocDoBacChay` (330), `TocDoBacNhanh` (430), tính bằng cm/giây |
+| Tốc độ leo thang | Cùng chỗ đó: `TocDoLeo` (1.35), `TocDoLeoNhanh` (2.1). Số 1 là tốc độ gốc của động tác |
+| Chỗ đặt chòi canh và thang | Trong **Outliner**, thư mục `DoVat`: kéo `ChoiCanh` và `Thang_ChoiCanh` cùng lúc |
+| Đèn ở chòi | `Den_ChoiCanh` (trong đèn lồng), `Den_ChanThang` (chân thang), ô **Intensity** |
+| Màu gỗ, dây, sắt | `Content/DoVat/Thang/VatLieu/MI_...`, chỉnh `SangMau` |
+| Hình dáng thang, chòi | `blender/do_vat/thang_go` bên project Blender |
+
+Cập nhật map từ Blender không đụng tới chòi và thang. **Nhập lại mô hình thang sau khi sửa trong Blender:** đóng Unreal rồi chạy ở thư mục này:
+
+```powershell
+& "D:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\MysticSealUE.uproject" -run=pythonscript "-script=$("$PWD" -replace '\\','/')/Scripts/thang.py" -unattended
+```
 
 ## Gió và cỏ rẽ
 
