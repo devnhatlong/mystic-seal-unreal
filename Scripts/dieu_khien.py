@@ -59,7 +59,7 @@ def khong_gian_tron():
         for h,y in (("LenBac",DOC),("XuongBac",-DOC)): c=tn if y<0 else ""; M+=[(dung,0,nhip,y),cham(c+dau+h,V["bac_di"],BAC[h],y),cham(c+dau+"Chay"+h,V["bac_chay"],BAC["Chay"+h],y),cham(c+dau+"Chay"+h,V["bac_nhanh"],BAC["Chay"+h],y)]
         mot(ten,"Speed",M,(0,700),7,"DoDoc")
     di_lai("BS_TayKhong","TayKhong_","TayKhong_DungTho"); di_lai("BS_CoKiem","","DungTho",1.5)
-    di_lai("BS_TN_TayKhong","TayKhong_","TN_TayKhong_DungTho",1.5,"TN_TayKhong_Di","TN_"); di_lai("BS_TN_CoKiem","","TN_DungTho",1.5,"TN_Di","TN_")          # bo dang tu nhien: dung, di bo, xuong cau thang moi; chay va len cau thang dung chung
+    di_lai("BS_TN_TayKhong","TN_TayKhong_","TN_TayKhong_DungTho",1.5); di_lai("BS_TN_CoKiem","","TN_DungTho",1.5,"TN_Di","TN_")          # bo dang tu nhien: dung, di bo, xuong cau thang moi; co kiem thi chay va len cau thang dung chung voi bo cu
     for a,b in (("",""),("TayKhong_","TayKhong")): mot("BS_TN_%sNgoi"%b,"Speed",[("TN_%sNgoi"%a,0,1.),cham("TN_%sNgoiDi"%a,V["ngoi"],150)],(0,150),3)
     d=V["do"]; mot("BS_DoKhien","Direction",[("DiLui",-180,d/86),("DiTrai",-90,d/81),("DiToi",0,d/93),("DiPhai",90,d/81),("DiLui",180,d/86)],(-180,180),4)
     mot("BS_TN_DoKhien","Direction",[("TN_DiLui",-180,d/86),("TN_DiTrai",-90,d/81),("TN_DiToi",0,d/93),("TN_DiPhai",90,d/81),("TN_DiLui",180,d/86)],(-180,180),4)
