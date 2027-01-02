@@ -9,12 +9,14 @@ CHUNG="/Game/NhanVat/Chung/"; G="/Game/NhanVat/HoangHiep/"; XUONG="/Game/Charact
 HERE=os.path.dirname(os.path.abspath(__file__)); GOC=os.path.join(HERE,"..","..")
 BL=os.environ.get("NV_NGUON") or next((os.path.join(GOC,d) for d in ("mystic-seal-blender","mystic-seal") if os.path.isdir(os.path.join(GOC,d))),"")
 NGUON=os.path.join(BL,"blender","nhan_vat","hoang_hiep"); FBX=os.path.join(NGUON,"fbx"); TEX=os.path.join(NGUON,"tex")
+TIEN="HH"                                                              # tien to ten anh, vat lieu; Scripts/do_mac.py dung lai cac ham o day voi tien to khac
 ANH={"than","vat","tay","chan","dau","mat","vu_khi","choang","khan"}          # bo anh dung den (mu sat dung chung anh voi dau)
 HAI_MAT={"than","vat","tay","chan"}; VAI={"choang","khan"}                     # giap la vo mong: ve ca mat trong; ao choang, khan: mep rach theo kenh alpha
 SANG={}                                                                 # do sang ban dau cua tung vat lieu (1 la nhu trong Blender); sau do chinh o SangMau trong MI_...
 LAP={"DungTho","ChienDau","DoKhien","DiToi","DiLui","DiTrai","DiPhai","TrenKhong","Di","Chay","ChayNhanh"}; LAP|={"TayKhong_"+t for t in ("DungTho","Di","Chay","ChayNhanh","DiLui","DiTrai","DiPhai","TrenKhong","NgoiNghi")}
 BAC={d+t:h for d in ("","TayKhong_") for t,h in (("LenBac",.625),("XuongBac",-.625),("ChayLenBac",.625),("ChayXuongBac",-.625))}          # di tren cau thang: do doc (cao / sau) ghi vao duong cong DoDoc cua dong tac, CR_BanChan doc de chinh ban chan
 DUNG_YEN={"DungTho","ChienDau","DoKhien","TayKhong_DungTho"}          # duong cong DungYen = 1: dung giua cau thang thi CR_BanChan thu hai chan lai gan nhau
+BAC|={"TN_"+t:h for t,h in BAC.items() if h<0}; LAP|={"TN_"+t for t in ("DungTho","Di","DoKhien","DiToi","DiLui","DiTrai","DiPhai","Ngoi","NgoiDi","TrenKhong")}|{"TN_TayKhong_"+t for t in ("DungTho","Di","Ngoi","NgoiDi")}; DUNG_YEN|={"TN_DungTho","TN_DoKhien","TN_Ngoi","TN_TayKhong_DungTho","TN_TayKhong_Ngoi"}          # TN_: bo dang tu nhien (bo_tn.py ben Blender)
 LAP|=set(BAC)|{"Thang_Len","Thang_Xuong","Thang_Dung","Thang_DungP"}
 DUNG_IM=LAP|{"VeDungTho","GioKhienDung","Thang_Bam","Thang_Roi","Thang_LenDinh","Thang_XuongDinh"}|{"NhayLen","TiepDat","TayKhong_NhayLen","TayKhong_TiepDat","GioKhien","HaKhien"}          # cac dong tac do may trang thai dien: goc dung tai cho, toc do do nhan vat lo. Con lai: goc tu di (root motion)
 bao=lambda *a: unreal.log_warning("HH "+" ".join(str(x) for x in a))
@@ -34,7 +36,7 @@ def anh():
     T=[]; r={}; C=unreal.TextureCompressionSettings
     for p in sorted(glob.glob(os.path.join(TEX,"*.png"))):
         b,k=os.path.basename(p)[:-4].rsplit("_",1)
-        if b in ANH and k in ("BC","N","ORM"): T.append((b,k,nhap(p,G+"Anh",ten="T_HH_%s_%s"%(b,k))))
+        if b in ANH and k in ("BC","N","ORM"): T.append((b,k,nhap(p,G+"Anh",ten="T_%s_%s_%s"%(TIEN,b,k))))
     chay_nhap([t for _,_,t in T])
     for b,k,t in T:
         x=unreal.load_asset(str(t.imported_object_paths[0])); x.set_editor_property("srgb",k=="BC"); x.set_editor_property("compression_settings",{"BC":C.TC_DEFAULT,"N":C.TC_NORMALMAP,"ORM":C.TC_MASKS}[k])
@@ -62,7 +64,7 @@ def vat_lieu(ten,t,hai_mat=False,vai=False):
     mel.recompile_material(m); eal.save_loaded_asset(m); return m
 
 def mi(b,t,cha):
-    ten="MI_HH_"+b; p=G+"VatLieu/"+ten; co=eal.does_asset_exist(p); i=unreal.load_asset(p) if co else at.create_asset(ten,G+"VatLieu",unreal.MaterialInstanceConstant,unreal.MaterialInstanceConstantFactoryNew())
+    ten="MI_%s_%s"%(TIEN,b); p=G+"VatLieu/"+ten; co=eal.does_asset_exist(p); i=unreal.load_asset(p) if co else at.create_asset(ten,G+"VatLieu",unreal.MaterialInstanceConstant,unreal.MaterialInstanceConstantFactoryNew())
     mel.set_material_instance_parent(i,cha)
     for n,k in (("Mau","BC"),("PhapTuyen","N"),("ORM","ORM")): mel.set_material_instance_texture_parameter_value(i,n,t[k])
     if not co: mel.set_material_instance_scalar_parameter_value(i,"SangMau",SANG.get(b,1.))          # so ban da chinh trong Unreal thi giu nguyen
@@ -71,16 +73,16 @@ def mi(b,t,cha):
 def gan_vat_lieu(x,thuoc,I):
     ds=[]; thieu=[]
     for s in x.get_editor_property(thuoc):
-        n=str(s.get_editor_property("material_slot_name" if thuoc=="materials" else "imported_material_slot_name")); n=n[3:] if n.startswith("MB_") else n; n=n.split(".")[0]; n="dau" if n=="mu" else n
+        n=str(s.get_editor_property("material_slot_name" if thuoc=="materials" else "imported_material_slot_name")); n=n[3:] if n.startswith("MB_") else n; n=n.split(".")[0]; n="dau" if n=="mu" and n not in I else n
         s.set_editor_property("material_interface",I[n]) if n in I else thieu.append(n); ds.append(s)
     x.set_editor_property(thuoc,ds)
     if thieu: raise RuntimeError("HH thieu vat lieu cho: %s"%thieu)
 
 def ban_nhe(sk):
     """Hai ban nhe cho luc nhin xa."""
-    p=G+"LOD_HoangHiep"
+    ten="LOD_"+G.split("/")[-2]; p=G+ten
     if eal.does_asset_exist(p): d=unreal.load_asset(p)
-    else: f=unreal.DataAssetFactory(); f.set_editor_property("data_asset_class",unreal.SkeletalMeshLODSettings); d=at.create_asset("LOD_HoangHiep",G[:-1],unreal.SkeletalMeshLODSettings,f)
+    else: f=unreal.DataAssetFactory(); f.set_editor_property("data_asset_class",unreal.SkeletalMeshLODSettings); d=at.create_asset(ten,G[:-1],unreal.SkeletalMeshLODSettings,f)
     L=[]
     for man,tam in ((1.,1.),(.22,.4),(.09,.15)):
         q=unreal.SkeletalMeshLODGroupSettings(); q.set_editor_property("screen_size",unreal.PerPlatformFloat(default=man)); r=q.get_editor_property("reduction_settings"); r.set_editor_property("num_of_triangles_percentage",tam); q.set_editor_property("reduction_settings",r); L.append(q)
@@ -107,7 +109,7 @@ def dong_tac():
         d=o.anim_sequence_import_data; d.set_editor_property("import_bone_tracks",True); d.set_editor_property("remove_redundant_keys",False); T.append(nhap(p,D,o))
     chay_nhap(T)
     for p in F:
-        t=os.path.basename(p)[:-4]; a=unreal.load_asset(D+"/"+t); di=t not in DUNG_IM
+        t=os.path.basename(p)[:-4]; a=unreal.load_asset(D+"/"+t); di=t not in DUNG_IM and (t[:3]!="TN_" or t[-5:]=="LanNe" or t=="TN_ChemLan")
         a.set_editor_property("enable_root_motion",di); a.set_editor_property("force_root_lock",not di); a.set_editor_property("loop",t in LAP)
         for ten,so in [("DoDoc",BAC.get(t))]*(t in BAC)+[("DungYen",1.)]*(t in DUNG_YEN):
             A=unreal.AnimationLibrary; F_=unreal.RawCurveTrackTypes.RCT_FLOAT

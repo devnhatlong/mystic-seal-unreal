@@ -22,6 +22,8 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | `E` | Húc khiên. Đứng gần thang thì leo thang | Leo thang |
 | `W`, `S` khi đang trên thang | Leo lên, leo xuống. Giữ thêm `F` thì leo nhanh | Như bên |
 | `X` | Cất kiếm khiên | Rút kiếm khiên |
+| `C` | Ngồi rình, bấm lần nữa thì đứng dậy. Ngồi rồi vẫn đi được | Như bên |
+| `1`, `2`, `3` | Đổi sang samurai, Hoang Hiệp, người mặc định ngay tại chỗ | Như bên |
 | Chuột | Xoay góc nhìn | |
 | `Shift + F1` | Lấy lại con trỏ chuột | |
 | `Esc` | Dừng chơi | |
@@ -37,17 +39,28 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | `Content/SealPath/Sky` | Bầu trời, tia sáng, màn sương |
 | `Content/SealPath/Gio` | Gió, cỏ rẽ và lá bay: vật liệu cỏ cây `MI_Gio_...`, lá `MI_LaBay`, bụi `MI_BuiBay`, Blueprint `BP_Gio` |
 | `Content/SealPath/Co` | Cỏ từng sợi: 12 mẫu khóm trong `Mau`, vật liệu `M_SoiCo`, và các `FT_...` để quét cỏ bằng tay |
-| `Content/NhanVat` | Nhân vật Hoang Hiệp, bộ động tác và phím đánh, xem mục **Nhân vật** |
+| `Content/NhanVat` | Samurai, Hoang Hiệp, người mặc định, bộ động tác và phím đánh, xem mục **Nhân vật** |
 | `Content/DoVat/Thang` | Thang gỗ leo được và chòi canh, xem mục **Cầu thang và thang leo** |
 | `Content/ThirdPerson` | Nhân vật mẫu của Unreal. Nhân vật của game kế thừa camera và phần làm mượt khi bước lên bậc từ đây, nên đừng xóa |
 | `Scripts` | Script nhập map, nhập nhân vật, đặt thang và dựng ánh sáng |
 
 ## Nhân vật
 
-Nhân vật đang điều khiển là **Hoang Hiệp**, dựng trong Blender (`blender/nhan_vat/hoang_hiep` bên project Blender). Mọi động tác nằm trên bộ xương Manny nên nhân vật sau này dùng lại được hết.
+Có ba nhân vật, đang chơi thì bấm số để đổi. Cả ba dựng trong Blender (`blender/nhan_vat` bên project Blender) và dùng chung bộ xương Manny, nên động tác nào cũng dùng lại được.
+
+| Phím | Nhân vật | Cách dựng |
+| --- | --- | --- |
+| `1` | **Samurai**, nhân vật lúc bắt đầu chơi | Người mặc định mặc thêm bốn món đồ, cầm katana và khiên tròn |
+| `2` | **Hoang Hiệp** | Một mô hình liền, làm trước khi có người mặc định |
+| `3` | **Người mặc định** | Chưa mặc đồ, không có vũ khí. Nhân vật sau này là người này mặc đồ khác |
 
 | Trong `Content/NhanVat` | Nội dung |
 | --- | --- |
+| `NguoiMacDinh/SKM_Nguoi`, `SKM_Toc` | Thân người và tóc |
+| `NguoiMacDinh/BP_NguoiMacDinh` | Nhân vật chưa mặc đồ |
+| `Samurai/SKM_Mu`, `SKM_Giap`, `SKM_Tay`, `SKM_Chan` | Bốn món đồ: mũ và khăn, giáp thân, tay, chân |
+| `Samurai/SM_Kiem`, `SM_Khien` | Katana, khiên tròn |
+| `Samurai/BP_Samurai` | Người mặc định cộng bốn món đồ, kiếm và khiên |
 | `HoangHiep/BP_HoangHiep` | Nhân vật: chỉ chọn mô hình, kiếm, khiên và chỗ đeo kiếm khiên |
 | `HoangHiep/SKM_HoangHiep`, `SM_Kiem`, `SM_Khien` | Mô hình người, kiếm, khiên |
 | `Chung/BP_NhanVatChung` | Cách đánh, lăn, đỡ, cất rút vũ khí. Nhân vật nào cũng là con của Blueprint này |
@@ -58,15 +71,26 @@ Nhân vật đang điều khiển là **Hoang Hiệp**, dựng trong Blender (`b
 
 | Muốn đổi | Sửa ở đâu |
 | --- | --- |
-| Tốc độ chạy, chạy nhanh, đi khi giơ khiên | Mở `BP_HoangHiep`, bấm **Class Defaults**, mục **Nhan vat**: `TocDoChay` (450), `TocDoNhanh` (680), `TocDoDo` (130), tính bằng cm/giây. Đổi nhiều thì chân sẽ trượt so với đất, vì bước chân chỉnh theo ba số này |
-| Đánh xong bao lâu thì hạ kiếm | Cùng chỗ đó: `GiayGiuThe` (1 giây). Đứng không thì nhân vật thả lỏng. Vừa đánh, đỡ, lăn hoặc nhảy xong thì giữ thế thủ chừng này giây rồi bước chân hạ kiếm. Số 0 là hạ kiếm ngay |
+| Tốc độ chạy, chạy nhanh, đi khi giơ khiên | Mở `BP_Samurai` hoặc `BP_HoangHiep`, bấm **Class Defaults**, mục **Nhan vat**: `TocDoChay` (450), `TocDoNhanh` (680), `TocDoDo` (130), tính bằng cm/giây. Đổi nhiều thì chân sẽ trượt so với đất, vì bước chân chỉnh theo ba số này |
+| Dáng đứng, đi, thủ, ngồi, nhảy | Cùng chỗ đó: chọn `DangMoi` để dùng bộ dáng lấy theo ảnh chụp (samurai đang dùng), bỏ chọn là bộ dáng cũ của Hoang Hiệp. Muốn so hai bộ trên cùng một nhân vật thì chỉ cần đổi ô này |
+| Tốc độ khi ngồi rình | Cùng chỗ đó: `TocDoNgoi` (150) |
+| Nhân vật lúc bắt đầu chơi | Mở `Content/ThirdPerson/Blueprints/BP_ThirdPersonGameMode`, đổi **Default Pawn Class**. Danh sách nhân vật cho phím số nằm ở `DanhSachNhanVat`, cùng chỗ |
+| Đánh xong bao lâu thì hạ kiếm | Cùng chỗ đó: `GiayGiuThe` (Hoang Hiệp 1 giây, samurai 0,35 giây). Đứng không thì nhân vật thả lỏng. Vừa đánh, đỡ, lăn hoặc nhảy xong thì giữ thế thủ chừng này giây rồi bước chân hạ kiếm. Số 0 là hạ kiếm ngay |
 | Bắt đầu game bằng tay không | Cùng chỗ đó, bỏ chọn `CoVuKhi` |
 | Phím bấm | `Chung/Phim/IMC_ChienDau` |
 | Lúc nào được nối đòn, được lăn | Trong `BP_NhanVatChung`, các ô `NoiDon`, `NoiLan` của nút **Dien**, tính theo khung (30 khung là 1 giây) |
 | Độ nhảy cao | `BP_HoangHiep`, chọn **Character Movement**, ô **Jump Z Velocity** |
 | Hình dáng, màu, động tác | Bên project Blender, rồi nhập lại như dưới đây |
 
-**Thêm nhân vật mới** (dựng trên bộ xương Manny, mô hình nhập với skeleton `SK_Mannequin`): chuột phải vào `BP_NhanVatChung`, chọn **Create Child Blueprint Class**. Mở Blueprint vừa tạo, chọn **Mesh** rồi đổi mô hình, và chọn `MeshKiem`, `MeshKhien` trong **Class Defaults**. Muốn điều khiển nhân vật đó thì mở `Content/ThirdPerson/Blueprints/BP_ThirdPersonGameMode` và đổi **Default Pawn Class**.
+**Thêm nhân vật mới bằng cách thay đồ:** chuột phải vào `BP_Samurai`, chọn **Duplicate**, mở bản vừa tạo rồi bấm **Class Defaults**. Năm món đồ và `AnDa` nằm ở mục **Do mac**, hai ô vũ khí ở mục **Nhan vat**:
+
+| Ô | Chọn gì |
+| --- | --- |
+| `Toc`, `Mu`, `Giap`, `Tay`, `Chan` | Mô hình từng món. Để trống là không mặc món đó |
+| `AnDa` | Tên các phần da bị đồ che kín, để da không lòi qua đồ. Xóa hết là hiện cả người |
+| `MeshKiem`, `MeshKhien` | Vũ khí. Để trống thì nhân vật chỉ đánh tay không |
+
+Sau đó thêm nhân vật vào `DanhSachNhanVat` trong `BP_ThirdPersonGameMode` để đổi sang được bằng phím số. Đồ mới dựng bên project Blender, xem mục **Nhân vật mới** trong README bên đó.
 
 **Nhập lại sau khi sửa trong Blender:** đóng Unreal. Ở thư mục `blender/nhan_vat/hoang_hiep` bên project Blender, xuất mô hình bằng lệnh đầu, hoặc xuất động tác bằng lệnh sau (không ghi tên nào là xuất tất cả):
 
@@ -78,7 +102,7 @@ python chay.py xuat_unreal.py
 python chay.py xuat_unreal.py --dong DanhManh
 ```
 
-Rồi chạy `Scripts/nhan_vat.py` ở thư mục này để nhập vào:
+Rồi chạy `Scripts/nhan_vat.py` ở thư mục này để nhập vào. Với samurai và người mặc định thì xuất bằng `python chay.py lap_do.py --xuat` trong `blender/nhan_vat/samurai`, rồi thay `nhan_vat.py` ở lệnh dưới bằng `do_mac.py`:
 
 ```powershell
 & "D:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\MysticSealUE.uproject" -run=pythonscript "-script=$("$PWD" -replace '\\','/')/Scripts/nhan_vat.py" -unattended
