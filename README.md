@@ -14,9 +14,9 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | Giữ `Alt` trái | Đi bộ | Đi bộ |
 | Bấm `F` | Lăn theo hướng đang đi, đứng yên thì nhảy lùi | Như bên |
 | `Space` | Nhảy | Nhảy |
-| Chuột trái | Chém nhẹ, bấm tiếp để nối chuỗi 4 đòn | Đấm, đấm, đá |
-| `Shift` + chuột trái | Trọng kích. Giữ chuột để tụ lực, thả ra là chém | Đấm mạnh |
-| Chuột trái khi đang chạy nhanh, vừa lăn xong, đang ở trên không | Chém khi chạy, chém sau khi lăn, nhảy chém | |
+| Chuột trái | Chém nhẹ, bấm tiếp để nối chuỗi 4 đòn | Đấm thẳng trái, đấm thẳng phải, móc ngang trái, móc lên phải, đá. Bấm tiếp để nối đủ 5 đòn |
+| `Shift` + chuột trái | Trọng kích. Giữ chuột để tụ lực, thả ra là chém | Đấm mạnh. Giữ chuột để tụ lực, thả ra là đấm |
+| Chuột trái khi đang chạy nhanh, vừa lăn xong, đang ở trên không | Chém khi chạy, chém sau khi lăn, nhảy chém | Lao tới đấm, đấm móc lên sau khi lăn, nhảy đấm xuống |
 | Giữ chuột phải | Giơ khiên, đi chậm quanh địch | |
 | `Q` | Gạt đòn bằng khiên | |
 | `E` | Húc khiên. Đứng gần thang thì leo thang | Leo thang |
@@ -27,6 +27,8 @@ Map Seal Path dựng trong Blender (project `../mystic-seal`), đưa vào Unreal
 | Chuột | Xoay góc nhìn | |
 | `Shift + F1` | Lấy lại con trỏ chuột | |
 | `Esc` | Dừng chơi | |
+
+Cột **Tay không** là của samurai (bấm `X` để cất kiếm) và người mặc định. Hoang Hiệp vẫn dùng bộ cũ: đấm, đấm, đá và đấm mạnh.
 
 ## Thư mục
 
@@ -75,7 +77,7 @@ Có ba nhân vật, đang chơi thì bấm số để đổi. Cả ba dựng tro
 | Bộ động tác | Cùng chỗ đó: chọn `DangMoi` để dùng bộ `TN_` (samurai đang dùng: dáng theo ảnh chụp, kiếm chỉ ra trước, khiên cầm ở giữa), bỏ chọn là bộ cũ của Hoang Hiệp. Muốn so hai bộ trên cùng một nhân vật thì chỉ cần đổi ô này |
 | Tốc độ khi ngồi rình | Cùng chỗ đó: `TocDoNgoi` (150) |
 | Nhân vật lúc bắt đầu chơi | Mở `Content/ThirdPerson/Blueprints/BP_ThirdPersonGameMode`, đổi **Default Pawn Class**. Danh sách nhân vật cho phím số nằm ở `DanhSachNhanVat`, cùng chỗ |
-| Đánh xong bao lâu thì hạ kiếm | Cùng chỗ đó: `GiayGiuThe` (Hoang Hiệp 1 giây, samurai 0,35 giây). Đứng không thì nhân vật thả lỏng. Vừa đánh, đỡ, lăn hoặc nhảy xong thì giữ thế thủ chừng này giây rồi bước chân hạ kiếm. Số 0 là hạ kiếm ngay |
+| Đánh xong bao lâu thì hạ kiếm | Cùng chỗ đó: `GiayGiuThe` (Hoang Hiệp 1 giây, samurai 0,35 giây). Đứng không thì nhân vật thả lỏng. Vừa đánh, đỡ, lăn hoặc nhảy xong thì giữ thế thủ chừng này giây rồi bước chân hạ kiếm. Số 0 là hạ kiếm ngay. Tay không cũng vậy: đấm xong thì giữ hai nắm tay che mặt rồi mới buông tay |
 | Bắt đầu game bằng tay không | Cùng chỗ đó, bỏ chọn `CoVuKhi` |
 | Phím bấm | `Chung/Phim/IMC_ChienDau` |
 | Lúc nào được nối đòn, được lăn | Trong `BP_NhanVatChung`, các ô `NoiDon`, `NoiLan` của nút **Dien**, tính theo khung (30 khung là 1 giây) |
@@ -99,8 +101,10 @@ python chay.py xuat_unreal.py
 ```
 
 ```powershell
-python chay.py xuat_unreal.py --dong DanhManh
+python chay.py xuat_unreal.py --dong DanhManh TN_DanhManh
 ```
+
+Tên có `TN_` là bản của samurai và người mặc định, tên không có là bản của Hoang Hiệp.
 
 Rồi chạy `Scripts/nhan_vat.py` ở thư mục này để nhập vào. Với samurai và người mặc định thì xuất bằng `python chay.py lap_do.py --xuat` trong `blender/nhan_vat/samurai`, rồi thay `nhan_vat.py` ở lệnh dưới bằng `do_mac.py`. Chỉ sửa kiếm hoặc khiên thì đặt `$env:NV_BO="Samurai"; $env:NV_MON="kiem,khien"` trước để nhập nhanh hơn:
 

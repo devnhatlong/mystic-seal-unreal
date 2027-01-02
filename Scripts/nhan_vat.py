@@ -16,9 +16,9 @@ SANG={}                                                                 # do san
 LAP={"DungTho","ChienDau","DoKhien","DiToi","DiLui","DiTrai","DiPhai","TrenKhong","Di","Chay","ChayNhanh"}; LAP|={"TayKhong_"+t for t in ("DungTho","Di","Chay","ChayNhanh","DiLui","DiTrai","DiPhai","TrenKhong","NgoiNghi")}
 BAC={d+t:h for d in ("","TayKhong_") for t,h in (("LenBac",.625),("XuongBac",-.625),("ChayLenBac",.625),("ChayXuongBac",-.625))}          # di tren cau thang: do doc (cao / sau) ghi vao duong cong DoDoc cua dong tac, CR_BanChan doc de chinh ban chan
 DUNG_YEN={"DungTho","ChienDau","DoKhien","TayKhong_DungTho"}          # duong cong DungYen = 1: dung giua cau thang thi CR_BanChan thu hai chan lai gan nhau
-LAP|={"Ngoi","NgoiDi","TayKhong_Ngoi","TayKhong_NgoiDi"}; DUNG_YEN|={"Ngoi","TayKhong_Ngoi"}; BAC|={"TN_"+t:h for t,h in BAC.items()}; LAP|={"TN_"+t for t in LAP}; DUNG_YEN|={"TN_"+t for t in DUNG_YEN}          # TN_: bo dang tu nhien (bo_tn.py ben Blender)
+LAP|={"Ngoi","NgoiDi","TayKhong_Ngoi","TayKhong_NgoiDi","TayKhong_ChienDau"}; DUNG_YEN|={"Ngoi","TayKhong_Ngoi","TayKhong_ChienDau"}; BAC|={"TN_"+t:h for t,h in BAC.items()}; LAP|={"TN_"+t for t in LAP}; DUNG_YEN|={"TN_"+t for t in DUNG_YEN}          # TN_: bo dang tu nhien (bo_tn.py ben Blender)
 LAP|=set(BAC)|{"Thang_Len","Thang_Xuong","Thang_Dung","Thang_DungP"}
-DUNG_IM=LAP|{"VeDungTho","GioKhienDung","Thang_Bam","Thang_Roi","Thang_LenDinh","Thang_XuongDinh"}|{"NhayLen","TiepDat","TayKhong_NhayLen","TayKhong_TiepDat","GioKhien","HaKhien"}|{"TN_NgoiXuong","TN_DungDay","TN_TayKhong_NgoiXuong","TN_TayKhong_DungDay"}          # cac dong tac do may trang thai dien: goc dung tai cho, toc do do nhan vat lo. Con lai: goc tu di (root motion)
+DUNG_IM=LAP|{"VeDungTho","GioKhienDung","Thang_Bam","Thang_Roi","Thang_LenDinh","Thang_XuongDinh"}|{"NhayLen","TiepDat","TayKhong_NhayLen","TayKhong_TiepDat","GioKhien","HaKhien"}|{"TN_NgoiXuong","TN_DungDay","TN_TayKhong_NgoiXuong","TN_TayKhong_DungDay","TN_TayKhong_VeDungTho"}          # cac dong tac do may trang thai dien: goc dung tai cho, toc do do nhan vat lo. Con lai: goc tu di (root motion)
 bao=lambda *a: unreal.log_warning("HH "+" ".join(str(x) for x in a))
 
 

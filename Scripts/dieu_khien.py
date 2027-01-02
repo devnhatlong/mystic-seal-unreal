@@ -140,7 +140,7 @@ def hoat_canh():
         if bien2: v=nut(g,"|Get"+bien2,x-220,y+60); noi(v,bien2,n,"Y")
         return n
     g=tim("Idle"); don(g); moi=lambda a,b,x,y,giay=.15: tron(g,"DangMoi",a,b,x,y,giay)          # DangMoi: bo dang tu nhien TN_, khong thi bo cu
-    dung=tron(g,"CoVuKhi",tron(g,"DangDo",moi(dien(g,"TN_DoKhien",-1500,-400),dien(g,"DoKhien",-1500,-250),-1200,-300),tron(g,"SanSang",moi(dien(g,"TN_ChienDau",-1800,-200),dien(g,"ChienDau",-1800,-50),-1500,-100),moi(dien(g,"TN_DungTho",-1800,100),dien(g,"DungTho",-1800,250),-1500,100),-1200,0),-900,-100),moi(dien(g,"TN_TayKhong_DungTho",-1200,300),dien(g,"TayKhong_DungTho",-1200,450),-900,350),-600,0,.3)
+    dung=tron(g,"CoVuKhi",tron(g,"DangDo",moi(dien(g,"TN_DoKhien",-1500,-400),dien(g,"DoKhien",-1500,-250),-1200,-300),tron(g,"SanSang",moi(dien(g,"TN_ChienDau",-1800,-200),dien(g,"ChienDau",-1800,-50),-1500,-100),moi(dien(g,"TN_DungTho",-1800,100),dien(g,"DungTho",-1800,250),-1500,100),-1200,0),-900,-100),moi(tron(g,"SanSang",dien(g,"TN_TayKhong_ChienDau",-1500,250),dien(g,"TN_TayKhong_DungTho",-1500,400),-1200,300),dien(g,"TayKhong_DungTho",-1200,450),-900,350),-600,0,.3)
     noi(tron(g,"DangNgoi",tron(g,"CoVuKhi",dien(g,"TN_Ngoi",-900,-700),dien(g,"TN_TayKhong_Ngoi",-900,-550),-600,-600),dung,-300,0,.28),"Pose",ket(g),"Result")
     g=tim("Walk / Run"); don(g)
     L=nut(g,"Animation|Blends|Layeredblendperbone",-900,-300); q=L.get_editor_property("node"); q.import_text('(LayerSetup=((BranchFilters=((BoneName="spine_01",BlendDepth=0)))),bMeshSpaceRotationBlend=True)'); L.set_editor_property("node",q)      # chan di theo dong tac, than tren giu the gio khien
@@ -220,10 +220,14 @@ def dien(ten,anim,tu,don,lan,tron):
     """Dong tac co ban TN_ thi nhan vat DangMoi dien ban TN_, nhan vat khac dien ban goc."""
     f=lambda a: '(|Dien "%s" %s %s %s %s %s)'%(ten,A_(a),float(tu),float(don),float(lan),float(tron))
     return "(if (|GetDangMoi) %s (else %s))"%(f("TN_"+anim),f(anim)) if co_moi(anim) else f(anim)
+def dam(ten,tu,don,lan,tron,anim=None):
+    """Don tay khong cua bo dang moi: TN_TayKhong_<ten>, khong co ban cu."""
+    return '(|Dien "%s" %s %s %s %s %s)'%(ten,A_("TN_TayKhong_"+(anim or ten)),float(tu),float(don),float(lan),float(tron))
+DANH_DUOC="(or (|GetCoVuKhi) (|GetDangMoi))"          # danh duoc luc chay nhanh, sau khi lan, tren khong; co the thu. Tay khong thi chi bo dang moi co cac don nay
 AI="(Components|SkeletalMesh|GetAnimInstance (Variables|Character|GetMesh))"; NOW="(Utilities|Time|GetGameTimeinSeconds)"; ROI="(AI|Components|NavMovement|IsFalling (Variables|Character|GetCharacterMovement))"; BAY="(== (|GetDongTac) \"%s\")"
 def ham():
     """ten ham: (tham so vao, tham so ra, noi dung). Thu tu quan trong: ham goi ham khac phai dung sau."""
-    chuoi=lambda D: "(switch int (|GetBuoc) "+" ".join("(:%d %s (|SetHanCombo (+ (|GetMocLan) 0.45)))"%(i,dien(*d)) for i,d in enumerate(D))+")"
+    noi_=lambda L: "(switch int (|GetBuoc) "+" ".join("(:%d %s (|SetHanCombo (+ (|GetMocLan) 0.45)))"%(i,d) for i,d in enumerate(L))+")"; chuoi=lambda D: noi_([dien(*d) for d in D])
     return [
     ("Dien",[("Ten","name"),("DongTacMoi",unreal.AnimSequence),("TuKhung","float"),("NoiDon","float"),("NoiLan","float"),("Tron","float")],[],"""
       (|SetHuongQuay (select (|GetCoHuong) (Math|Rotator|MakeRotfromX (|GetHuong)) (Transformation|GetActorRotation)))
@@ -248,28 +252,32 @@ def ham():
       (Components|SkinnedMesh|SetSkinnedAssetandUpdate (|GetDo%s) (|Get%s) true) (Components|SkinnedMesh|SetLeaderPoseComponent (|GetDo%s) (Variables|Character|GetMesh) true false)"""%(t,t,t) for t in DO)+"""
       (for n (|GetAnDa) (Rendering|Material|SetMaterialbyName (Variables|Character|GetMesh) n \""""+VL_AN+"""\"))"""),
     ("ChemTrenKhong",[],[],"""
-      (if (|GetCoVuKhi)
+      (if """+DANH_DUOC+"""
         (bind p (Transformation|GetActorLocation))
         (bind (hit co) (Collision|LineTraceByChannel :Start p :End (+ p (Math|Vector|MakeVector 0.0 0.0 -600.0)) :TraceChannel "TraceTypeQuery1" :bTraceComplex false :DrawDebugType "None" :bIgnoreSelf true))
         (bind (bh io ti xa) (Collision|BreakHitResult hit))
         (bind cao (select co (- xa (Components|Capsule|GetScaledCapsuleHalfHeight (Variables|Character|GetCapsuleComponent))) 500.0))
         (Character|LaunchCharacter :LaunchVelocity (Math|Vector|MakeVector 0.0 0.0 (Math|Float|Clamp(Float) (- 261.0 (/ cao 0.533)) -300.0 220.0)) :bXYOverride false :bZOverride true)
-        """+dien("NhayChem","NhayChemKhong",20,900,900,.12)+"""
+        (if (|GetCoVuKhi) """+dien("NhayChem","NhayChemKhong",20,900,900,.12)+""" (else """+dam("NhayChem",20,900,900,.12,"NhayDamKhong")+"""))          ; nhay dam cung nhip voi nhay chem nen dung chung ten, chung cho dung tren khong va cham dat
         (|SetTatIK true) (|SetMocXong (+ """+NOW+""" 30.0)))"""),
     ("DonNhe",[],[],"""
       (if """+ROI+""" (|ChemTrenKhong)
-       (elif (and (|GetCoVuKhi) (and (|GetDangDien) """+BAY%"LanNe"+""")) """+dien("ChemLan","ChemLan",0,22,22,.12)+"""
-        (elif (and (|GetCoVuKhi) (and (|GetChayNhanh) (> (Math|Vector|VectorLengthXY (Transformation|GetVelocity)) 520.0))) """+dien("ChemChay","ChemChay",0,33,33,.12)+"""
+       (elif (and """+DANH_DUOC+""" (and (|GetDangDien) """+BAY%"LanNe"+""")) (if (|GetCoVuKhi) """+dien("ChemLan","ChemLan",0,22,22,.12)+""" (else """+dam("DamLan",0,18,20,.12)+"""))
+        (elif (and """+DANH_DUOC+""" (and (|GetChayNhanh) (> (Math|Vector|VectorLengthXY (Transformation|GetVelocity)) 520.0))) (if (|GetCoVuKhi) """+dien("ChemChay","ChemChay",0,33,33,.12)+""" (else """+dam("DamChay",0,28,28,.12)+"""))
          (elif (|GetCoVuKhi)
            (|SetBuoc (select (< """+NOW+""" (|GetHanCombo)) (Math|Integer|%(Integer) (+ (|GetBuoc) 1) 4) 0))
            """+chuoi([("DanhNhe1","DanhNhe1",0,22,30,.12)]+[("DanhNhe%d"%i,"DanhNhe%d"%i,0,22,22,.12) for i in (2,3,4)])+"""
+          (elif (|GetDangMoi)
+           (|SetBuoc (select (< """+NOW+""" (|GetHanCombo)) (Math|Integer|%(Integer) (+ (|GetBuoc) 1) 5) 0))
+           """+noi_([dam("Dam1",0,14,16,.1),dam("Dam2",0,16,20,.08),dam("Dam3",0,16,20,.08),dam("Dam4",0,16,21,.08),dam("Da",0,31,31,.08)])+"""
           (else
            (|SetBuoc (select (< """+NOW+""" (|GetHanCombo)) (Math|Integer|%(Integer) (+ (|GetBuoc) 1) 3) 0))
-           """+chuoi([("Dam1","TayKhong_Dam1",0,17,17,.1),("Dam2","TayKhong_Dam2",0,18,22,.1),("Da","TayKhong_Da",0,31,31,.12)])+""")))))"""),
+           """+noi_(['(|Dien "%s" %s 0.0 %s %s %s)'%(t,A_("TayKhong_"+t),d,l,x) for t,d,l,x in (("Dam1","17.0","17.0","0.1"),("Dam2","18.0","22.0","0.1"),("Da","31.0","31.0","0.12"))])+"""))))))"""),
     ("DonManh",[],[],"""
       (if """+ROI+""" (|ChemTrenKhong)
        (elif (|GetCoVuKhi) """+dien("DanhManh","DanhManh",0,42,42,.12)+""" (|SetTuLuc 1)
-        (else """+dien("DamManh","TayKhong_DamManh",0,36,36,.12)+""")))"""),
+        (elif (|GetDangMoi) """+dam("DamManh",0,36,36,.12)+""" (|SetTuLuc 1)
+         (else (|Dien "DamManh" """+A_("TayKhong_DamManh")+""" 0.0 36.0 36.0 0.12)))))"""),
     ("LanHayLui",[],[],"""
       (if (|GetCoHuong)
         (if (|GetCoVuKhi) """+dien("LanNe","LanNe",0,21,24,.08)+""" (else """+dien("LanNe","TayKhong_LanNe",0,21,21,.08)+"""))
@@ -281,10 +289,10 @@ def ham():
         (elif (== Ten "Ne") (|LanHayLui)
          (elif (and (== Ten "Gat") (|GetCoVuKhi)) """+dien("GatDon","GatDon",0,20,20,.08)+"""
           (elif (and (== Ten "Huc") (|GetCoVuKhi)) """+dien("HucKhien","HucKhien",0,23,23,.1)+"""
-           (elif (== Ten "CatRut") (|ThoiDien 0.2) (|SetCoVuKhi (not (|GetCoVuKhi))) (|CapNhatVuKhi)))))))"""),
+           (elif (== Ten "CatRut") (|ThoiDien 0.2) (if (|GetDangMoi) (if (|GetDangHaKiem) (Animation|Montage|MontageStop :self """+AI+""" :InBlendOutTime 0.2 :Montage (|GetMontage)) (|SetDangHaKiem false)) (|SetHetThu -1.0)) (|SetCoVuKhi (not (|GetCoVuKhi))) (|CapNhatVuKhi)))))))"""),
     ("DuocRa",[("Ten","name")],[("Duoc","bool")],"""
       (bind danh (or (== Ten "Danh") (== Ten "Manh")))
-      (return (and (or (not """+ROI+""") (and danh (|GetCoVuKhi))) (or (not (|GetDangDien)) (> """+NOW+""" (select danh (|GetMocDon) (|GetMocLan))))))"""),
+      (return (and (or (not """+ROI+""") (and danh """+DANH_DUOC+""")) (or (not (|GetDangDien)) (> """+NOW+""" (select danh (|GetMocDon) (|GetMocLan))))))"""),
     ("YeuCau",[("Ten","name")],[],"""(|SetCho Ten) (|SetChoHet (+ """+NOW+""" 0.75))"""),
     ("DoBac",[("Giay","float")],[],"""
       (bind mv """+GOI["mv"]+""") (bind vt (Transformation|GetVelocity)) (bind van (Math|Vector|VectorLengthXY vt)) (bind truoc (Transformation|GetActorForwardVector)) (bind dat (AI|Components|NavMovement|IsMovingonGround mv))
@@ -434,8 +442,11 @@ def ham():
       (if (and (|GetDangDien) (> now (|GetMocXong))) (|SetDangDien false) (|SetDongTac "None") (|SetTatIK false))
       (if (and (and """+BAY%"DanhManh"+""" (|GetGiuDanh)) (and (== (|GetTuLuc) 1) (> (- now (|GetBatDau)) 0.2)))
         (if (|GetDangMoi) (|Dien :Ten "DanhTuLuc" :DongTacMoi """+A_("TN_DanhTuLuc")+""" :TuKhung (* (- now (|GetBatDau)) 30.0) :NoiDon 77.0 :NoiLan 77.0 :Tron 0.15) (else (|Dien :Ten "DanhTuLuc" :DongTacMoi """+A_("DanhTuLuc")+""" :TuKhung (* (- now (|GetBatDau)) 30.0) :NoiDon 77.0 :NoiLan 77.0 :Tron 0.15))) (|SetTuLuc 2))
+      (if (and (and """+BAY%"DamManh"+""" (|GetGiuDanh)) (and (== (|GetTuLuc) 1) (> (- now (|GetBatDau)) 0.2)))
+        (|Dien :Ten "DamTuLuc" :DongTacMoi """+A_("TN_TayKhong_DamTuLuc")+""" :TuKhung (* (- now (|GetBatDau)) 30.0) :NoiDon 76.0 :NoiLan 76.0 :Tron 0.15) (|SetTuLuc 2))
       (bind cho_toi (Animation|Montage|MontageGetPosition """+AI+""" (|GetMontage)))
       (if (and (and """+BAY%"DanhTuLuc"+""" (not (|GetGiuDanh))) (and (== (|GetTuLuc) 2) (and (> cho_toi 0.55) (< cho_toi 1.5)))) """+dien("DanhTuLuc","DanhTuLuc",46,77,77,.1)+""")
+      (if (and (and """+BAY%"DamTuLuc"+""" (not (|GetGiuDanh))) (and (== (|GetTuLuc) 2) (and (> cho_toi 0.55) (< cho_toi 1.5)))) """+dam("DamTuLuc",46,76,76,.1)+""")
       (if (and """+BAY%"NhayChem"+""" (and """+ROI+""" (> cho_toi 1.1))) (Animation|Montage|MontagePause """+AI+""" (|GetMontage)))
       (if (!= (|GetCho) "None")
         (if (> now (|GetChoHet)) (|SetCho "None")
@@ -443,7 +454,7 @@ def ham():
       (if (and (and (|GetDangDien) (not """+ROI+""")) (and (> now (+ (|GetMocLan) 0.08)) (or (|GetCoHuong) (and (|GetGiuDo) (|GetCoVuKhi))))) (|ThoiDien 0.25))
       (|SetDangDo (and (and (|GetGiuDo) (|GetCoVuKhi)) (and (not """+ROI+""") (not (|GetDangDien)))))
       (bind ban (or (|GetDangDien) (or (|GetDangDo) """+ROI+""")))
-      (if (and (|GetDangHaKiem) (or ban (or (|GetCoHuong) (not (|GetCoVuKhi)))))
+      (if (and (|GetDangHaKiem) (or ban (or (|GetCoHuong) (not """+DANH_DUOC+"""))))
         (if (not (|GetDangDien)) (Animation|Montage|MontageStop :self """+AI+""" :InBlendOutTime 0.2 :Montage (|GetMontage)))
         (|SetDangHaKiem false))
       (if (and (|GetDangGioKhien) (or (not (|GetDangDo)) (|GetCoHuong)))
@@ -461,8 +472,8 @@ def ham():
       (|SetTruocDo (|GetDangDo))
       (if (and ban (or (|GetDangDien) (not (|GetDangMoi)))) (|SetHetThu (+ now (|GetGiayGiuThe)))
        (elif (or ban (|GetCoHuong)) (|SetHetThu -1.0)
-        (elif (and (and (|GetSanSang) (|GetCoVuKhi)) (and (not (|GetDangHaKiem)) (> now (|GetHetThu))))
-          (if (|GetDangMoi) (|PhatThe """+A_("TN_VeDungTho")+""" 0.25 0.3 0.0) (else (|PhatThe """+A_("VeDungTho")+""" 0.25 0.3 0.0)))
+        (elif (and (and (|GetSanSang) """+DANH_DUOC+""") (and (not (|GetDangHaKiem)) (> now (|GetHetThu))))
+          (if (|GetDangMoi) (if (|GetCoVuKhi) (|PhatThe """+A_("TN_VeDungTho")+""" 0.25 0.3 0.0) (else (|PhatThe """+A_("TN_TayKhong_VeDungTho")+""" 0.2 0.3 0.0))) (else (|PhatThe """+A_("VeDungTho")+""" 0.25 0.3 0.0)))
           (|SetDangHaKiem true))))
       (|SetSanSang (< now (+ (|GetHetThu) 0.3)))
       (Class|CharacterMovementComponent|SetBrakingDecelerationWalking :self """+GOI["mv"]+""" :BrakingDecelerationWalking (select (or (|GetGiuDiBo) (|GetDangNgoi)) 450.0 2000.0))

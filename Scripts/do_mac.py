@@ -14,6 +14,7 @@ BO={"NguoiMacDinh":dict(nguon="nguoi_mac_dinh",tien="ND",xuong={"nguoi":"SKM_Ngu
 def nhap_bo(ten):
     B=BO[ten]; G=NV+ten+"/"; D=os.path.join(N.BL,"blender","nhan_vat",B["nguon"]); J=json.load(open(os.path.join(D,"fbx","vat_lieu.json"))); chon=[t for t in os.environ.get("NV_MON","").split(",") if t]
     if chon: B=dict(B,xuong={f:t for f,t in B["xuong"].items() if f in chon},cung={f:t for f,t in B["cung"].items() if f in chon}); J=J if B["xuong"] else {b:q for b,q in J.items() if b=="vu_khi"}
+    if chon and not (B["xuong"] or B["cung"]): return bao(ten,"khong co mon nao trong NV_MON, bo qua")
     N.G,N.TEX,N.FBX,N.TIEN=G,os.path.join(D,"tex"),os.path.join(D,"fbx"),B["tien"]
     N.ANH={q["anh"] for q in J.values()}; T=N.anh(); mot=next(iter(T.values())); M=N.vat_lieu("M_NhanVat",mot); H=N.vat_lieu("M_NhanVat_HaiMat",mot,hai_mat=True); V=N.vat_lieu("M_NhanVat_Vai",mot,vai=True); K=dict(kin=M,hai_mat=H,vai=V)
     I={b:N.mi(b,T[q["anh"]],K[q["loai"]]) for b,q in J.items()}          # moi vat lieu MB_x ben Blender -> MI_<tien to>_x
