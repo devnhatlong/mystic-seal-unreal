@@ -1,6 +1,6 @@
 # Nhap nguoi mac dinh va do mac roi (giap samurai...) tu Blender vao Unreal: mo hinh, anh, vat lieu. Chay sau Scripts/nhan_vat.py, truoc Scripts/dieu_khien.py.
 # Nguon: <project Blender>/blender/nhan_vat/<bo>/fbx/*.fbx + fbx/vat_lieu.json (tao bang samurai/lap_do.py --xuat) va <bo>/tex/*.png.
-# Chay khi da dong Unreal:  UnrealEditor-Cmd.exe MysticSealUE.uproject -run=pythonscript -script=Scripts/do_mac.py      (dat NV_BO="Samurai" de chi nhap mot bo)
+# Chay khi da dong Unreal:  UnrealEditor-Cmd.exe MysticSealUE.uproject -run=pythonscript -script=Scripts/do_mac.py      (dat NV_BO="Samurai" de chi nhap mot bo; them NV_MON="kiem,khien" de chi nhap kiem va khien cua bo do)
 # Nhan vat moi: dung do ben Blender nhu samurai/, them mot dong vao BO o day, mot dong vao NHAN_VAT trong dieu_khien.py.
 import unreal, os, sys, json, glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nhan_vat as N
@@ -12,7 +12,9 @@ BO={"NguoiMacDinh":dict(nguon="nguoi_mac_dinh",tien="ND",xuong={"nguoi":"SKM_Ngu
 
 
 def nhap_bo(ten):
-    B=BO[ten]; G=NV+ten+"/"; D=os.path.join(N.BL,"blender","nhan_vat",B["nguon"]); J=json.load(open(os.path.join(D,"fbx","vat_lieu.json"))); N.G,N.TEX,N.FBX,N.TIEN=G,os.path.join(D,"tex"),os.path.join(D,"fbx"),B["tien"]
+    B=BO[ten]; G=NV+ten+"/"; D=os.path.join(N.BL,"blender","nhan_vat",B["nguon"]); J=json.load(open(os.path.join(D,"fbx","vat_lieu.json"))); chon=[t for t in os.environ.get("NV_MON","").split(",") if t]
+    if chon: B=dict(B,xuong={f:t for f,t in B["xuong"].items() if f in chon},cung={f:t for f,t in B["cung"].items() if f in chon}); J=J if B["xuong"] else {b:q for b,q in J.items() if b=="vu_khi"}
+    N.G,N.TEX,N.FBX,N.TIEN=G,os.path.join(D,"tex"),os.path.join(D,"fbx"),B["tien"]
     N.ANH={q["anh"] for q in J.values()}; T=N.anh(); mot=next(iter(T.values())); M=N.vat_lieu("M_NhanVat",mot); H=N.vat_lieu("M_NhanVat_HaiMat",mot,hai_mat=True); V=N.vat_lieu("M_NhanVat_Vai",mot,vai=True); K=dict(kin=M,hai_mat=H,vai=V)
     I={b:N.mi(b,T[q["anh"]],K[q["loai"]]) for b,q in J.items()}          # moi vat lieu MB_x ben Blender -> MI_<tien to>_x
     for f,t in B["xuong"].items():

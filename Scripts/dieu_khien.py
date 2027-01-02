@@ -5,7 +5,7 @@
 #   BP_NhanVatChung moi nhan vat deu la con cua no: don danh, lan, do, cat rut vu khi, len xuong bac thang, leo thang. Ke thua BP_ThirdPersonCharacter nen giu nguyen camera va phan lam muot khi buoc len bac
 #   BP_HoangHiep    chi chon mo hinh, kiem, khien. Nhan vat moi lam tuong tu
 #   BP_NguoiMacDinh nguoi khong mac do. Nhan vat moi = nguoi nay + do mac (Toc, Mu, Giap, Tay, Chan trong Class Defaults) + AnDa (phan da bi do che)
-#   BP_Samurai      nguoi mac dinh mac giap samurai. DangMoi = dung, di, thu, nhay theo bo dang tu nhien TN_
+#   BP_Samurai      nguoi mac dinh mac giap samurai. DangMoi = moi dong tac co ban TN_ thi dien ban do (dang tu nhien, kiem huong ra truoc, khien cam o giua)
 # Chay khi da dong Unreal (phai la -ExecutePythonScript, khong phai -run=pythonscript, vi can mo cua so soan thao khong gian tron):
 #   UnrealEditor-Cmd.exe <duong dan day du>/MysticSealUE.uproject -EnablePlugins=EditorToolset -ExecutePythonScript=<duong dan day du>/Scripts/dieu_khien.py -unattended -nullrhi
 # Cac Blueprint da co thi KHONG dung toi, de giu nhung gi ban da sua trong Unreal. Muon dung lai cai nao tu dau thi xoa file .uasset cua no trong Content/NhanVat roi chay lai (mat phan sua tay trong do).
@@ -54,12 +54,12 @@ def khong_gian_tron():
         a=unreal.get_editor_subsystem(unreal.AssetEditorSubsystem); a.open_editor_for_assets([b]); a.close_all_editors_for_asset(b)          # Unreal chi chia doan tron khi cua so soan thao mo len; thieu buoc nay nhan vat dung do dang goc khi di
         eal.save_loaded_asset(b,False); return b
     V=CHAY; cham=lambda t,x,that,y=0: (t,x,x/that,y)
-    def di_lai(ten,dau,dung,nhip=1,di=None,tn=""):          # nhip: dong tac dung dien nhanh may lan; no cang dai thi chan cang cham luc moi bat dau di
-        M=[(dung,0,nhip,0),cham(di or dau+"Di",V["di"],141),cham(dau+"Chay",V["toc"],420),cham(dau+"ChayNhanh",V["nhanh"],650)]
-        for h,y in (("LenBac",DOC),("XuongBac",-DOC)): c=tn if y<0 else ""; M+=[(dung,0,nhip,y),cham(c+dau+h,V["bac_di"],BAC[h],y),cham(c+dau+"Chay"+h,V["bac_chay"],BAC["Chay"+h],y),cham(c+dau+"Chay"+h,V["bac_nhanh"],BAC["Chay"+h],y)]
+    def di_lai(ten,dau,dung,nhip=1):          # nhip: dong tac dung dien nhanh may lan; no cang dai thi chan cang cham luc moi bat dau di
+        M=[(dung,0,nhip,0),cham(dau+"Di",V["di"],141),cham(dau+"Chay",V["toc"],420),cham(dau+"ChayNhanh",V["nhanh"],650)]
+        for h,y in (("LenBac",DOC),("XuongBac",-DOC)): M+=[(dung,0,nhip,y),cham(dau+h,V["bac_di"],BAC[h],y),cham(dau+"Chay"+h,V["bac_chay"],BAC["Chay"+h],y),cham(dau+"Chay"+h,V["bac_nhanh"],BAC["Chay"+h],y)]
         mot(ten,"Speed",M,(0,700),7,"DoDoc")
     di_lai("BS_TayKhong","TayKhong_","TayKhong_DungTho"); di_lai("BS_CoKiem","","DungTho",1.5)
-    di_lai("BS_TN_TayKhong","TN_TayKhong_","TN_TayKhong_DungTho",1.5); di_lai("BS_TN_CoKiem","","TN_DungTho",1.5,"TN_Di","TN_")          # bo dang tu nhien: dung, di bo, xuong cau thang moi; co kiem thi chay va len cau thang dung chung voi bo cu
+    di_lai("BS_TN_TayKhong","TN_TayKhong_","TN_TayKhong_DungTho",1.5); di_lai("BS_TN_CoKiem","TN_","TN_DungTho",1.5)          # bo dang tu nhien
     for a,b in (("",""),("TayKhong_","TayKhong")): mot("BS_TN_%sNgoi"%b,"Speed",[("TN_%sNgoi"%a,0,1.),cham("TN_%sNgoiDi"%a,V["ngoi"],150)],(0,150),3)
     d=V["do"]; mot("BS_DoKhien","Direction",[("DiLui",-180,d/86),("DiTrai",-90,d/81),("DiToi",0,d/93),("DiPhai",90,d/81),("DiLui",180,d/86)],(-180,180),4)
     mot("BS_TN_DoKhien","Direction",[("TN_DiLui",-180,d/86),("TN_DiTrai",-90,d/81),("TN_DiToi",0,d/93),("TN_DiPhai",90,d/81),("TN_DiLui",180,d/86)],(-180,180),4)
@@ -140,7 +140,7 @@ def hoat_canh():
         if bien2: v=nut(g,"|Get"+bien2,x-220,y+60); noi(v,bien2,n,"Y")
         return n
     g=tim("Idle"); don(g); moi=lambda a,b,x,y,giay=.15: tron(g,"DangMoi",a,b,x,y,giay)          # DangMoi: bo dang tu nhien TN_, khong thi bo cu
-    dung=tron(g,"CoVuKhi",tron(g,"DangDo",moi(dien(g,"TN_DoKhien",-1500,-400),dien(g,"DoKhien",-1500,-250),-1200,-300),tron(g,"SanSang",dien(g,"ChienDau",-1500,-50),moi(dien(g,"TN_DungTho",-1800,100),dien(g,"DungTho",-1800,250),-1500,100),-1200,0),-900,-100),moi(dien(g,"TN_TayKhong_DungTho",-1200,300),dien(g,"TayKhong_DungTho",-1200,450),-900,350),-600,0,.3)
+    dung=tron(g,"CoVuKhi",tron(g,"DangDo",moi(dien(g,"TN_DoKhien",-1500,-400),dien(g,"DoKhien",-1500,-250),-1200,-300),tron(g,"SanSang",moi(dien(g,"TN_ChienDau",-1800,-200),dien(g,"ChienDau",-1800,-50),-1500,-100),moi(dien(g,"TN_DungTho",-1800,100),dien(g,"DungTho",-1800,250),-1500,100),-1200,0),-900,-100),moi(dien(g,"TN_TayKhong_DungTho",-1200,300),dien(g,"TayKhong_DungTho",-1200,450),-900,350),-600,0,.3)
     noi(tron(g,"DangNgoi",tron(g,"CoVuKhi",dien(g,"TN_Ngoi",-900,-700),dien(g,"TN_TayKhong_Ngoi",-900,-550),-600,-600),dung,-300,0,.28),"Pose",ket(g),"Result")
     g=tim("Walk / Run"); don(g)
     L=nut(g,"Animation|Blends|Layeredblendperbone",-900,-300); q=L.get_editor_property("node"); q.import_text('(LayerSetup=((BranchFilters=((BoneName="spine_01",BlendDepth=0)))),bMeshSpaceRotationBlend=True)'); L.set_editor_property("node",q)      # chan di theo dong tac, than tren giu the gio khien
@@ -207,7 +207,7 @@ BIEN=[("CoVuKhi","bool",True,1,"Dang cam kiem khien (bo chon: tay khong, kiem tr
       ("HuongQuay","Rotator",None,0,""),("Huong","Vector",None,0,"Huong phim di gan nhat"),("CoHuong","bool",False,0,"Dang bam phim di"),("Buoc","int",0,0,"Don thu may trong chuoi, dem tu 0"),("HanCombo","float",0.,0,"Truoc luc nay thi don sau noi tiep chuoi"),("TuLuc","int",0,0,"1: cho xem co giu phim khong, 2: dang tu luc"),
       ("GiuDanh","bool",False,0,""),("GiuManh","bool",False,0,""),("GiuDo","bool",False,0,""),("GiuNe","bool",False,0,""),("LucNe","float",0.,0,""),("ChayNhanh","bool",False,0,""),("DangDo","bool",False,0,"Dang gio khien"),("TatIK","bool",False,0,"Tat phan chinh ban chan theo mat dat"),
       ("GiayGiuThe","float",1.,1,"Danh, do, lan xong thi giu the thu bao nhieu giay roi moi ha kiem ve dang tha long"),("SanSang","bool",False,0,"Dang giu the thu"),("HetThu","float",-10.,0,"Qua luc nay thi ha kiem"),("DangHaKiem","bool",False,0,"Dang dien VeDungTho"),("DangGioKhien","bool",False,0,"Dang dien GioKhienDung"),
-      ("DangMoi","bool",False,1,"Dung, di, thu, nhay theo bo dang tu nhien TN_ (bo chon: bo dang cu)"),("TocDoNgoi","float",CHAY["ngoi"],1,"cm/giay, khi ngoi rinh"),("DangNgoi","bool",False,0,"Dang ngoi rinh"),("TruocDo","bool",False,0,"Khung hinh truoc co dang gio khien khong"),("LucGio","float",-10.,0,"Luc bat dau gio khien"),("DangDoiThe","bool",False,0,"Dang dien ngoi xuong hoac dung day"),
+      ("DangMoi","bool",False,1,"Dien bo dang tu nhien TN_ (bo chon: bo dang cu)"),("TocDoNgoi","float",CHAY["ngoi"],1,"cm/giay, khi ngoi rinh"),("DangNgoi","bool",False,0,"Dang ngoi rinh"),("TruocDo","bool",False,0,"Khung hinh truoc co dang gio khien khong"),("LucGio","float",-10.,0,"Luc bat dau gio khien"),("DangDoiThe","bool",False,0,"Dang dien ngoi xuong hoac dung day"),
       ("TocDoDi","float",CHAY["di"],1,"cm/giay, khi giu phim di bo"),("TocDoBacDi","float",CHAY["bac_di"],1,"cm/giay, di bo tren cau thang"),("TocDoBacChay","float",CHAY["bac_chay"],1,"cm/giay, chay tren cau thang"),("TocDoBacNhanh","float",CHAY["bac_nhanh"],1,"cm/giay, chay nhanh tren cau thang"),
       ("TocDoLeo","float",1.35,1,"Leo thang nhanh gap may lan dong tac goc"),("TocDoLeoNhanh","float",2.1,1,"Nhu tren, khi giu phim chay nhanh"),
       ("GiuDiBo","bool",False,0,""),("DoDoc","float",0.,0,"Do doc cau thang duoi chan x 100: + len, - xuong, 0 dat bang"),("TrongBac","float",0.,0,"Dang o tren cau thang bao nhieu phan, 0..1"),("TongZ","float",0.,0,""),("TongDoc","float",0.,0,""),("ZDo","float",0.,0,""),("BuBac","float",0.,0,"Do cao mat phang cau thang so voi day khoi va cham"),("ZChanTruoc","float",0.,0,""),("NhichBac","float",0.,0,"Nhich nguoi doc theo cau thang (cm) de ban chan roi dung giua mat bac"),
@@ -215,7 +215,11 @@ BIEN=[("CoVuKhi","bool",True,1,"Dang cam kiem khien (bo chon: tay khong, kiem tr
       ("DiemLeo","Vector",None,0,""),("YawLeo","float",0.,0,""),("SaiVi","Vector",None,0,"Lech cho dung luc bat dau, bu dan"),("SaiYaw","float",0.,0,""),("DaiLeo","float",0.,0,""),("SomLeo","float",0.,0,"Tu luc nay bam phim di la di duoc"),("KiemTruocLeo","bool",False,0,"")]
 GOI={"now":"(Utilities|Time|GetGameTimeinSeconds)","mv":"(Variables|Character|GetCharacterMovement)","mesh":"(Variables|Character|GetMesh)"}
 def A_(t): return '"%s"'%dt(t).get_path_name()
-def dien(ten,anim,tu,don,lan,tron): return '(|Dien "%s" %s %s %s %s %s)'%(ten,A_(anim),float(tu),float(don),float(lan),float(tron))
+co_moi=lambda t: eal.does_asset_exist(DT+"TN_"+t)
+def dien(ten,anim,tu,don,lan,tron):
+    """Dong tac co ban TN_ thi nhan vat DangMoi dien ban TN_, nhan vat khac dien ban goc."""
+    f=lambda a: '(|Dien "%s" %s %s %s %s %s)'%(ten,A_(a),float(tu),float(don),float(lan),float(tron))
+    return "(if (|GetDangMoi) %s (else %s))"%(f("TN_"+anim),f(anim)) if co_moi(anim) else f(anim)
 AI="(Components|SkeletalMesh|GetAnimInstance (Variables|Character|GetMesh))"; NOW="(Utilities|Time|GetGameTimeinSeconds)"; ROI="(AI|Components|NavMovement|IsFalling (Variables|Character|GetCharacterMovement))"; BAY="(== (|GetDongTac) \"%s\")"
 def ham():
     """ten ham: (tham so vao, tham so ra, noi dung). Thu tu quan trong: ham goi ham khac phai dung sau."""
@@ -254,7 +258,7 @@ def ham():
         (|SetTatIK true) (|SetMocXong (+ """+NOW+""" 30.0)))"""),
     ("DonNhe",[],[],"""
       (if """+ROI+""" (|ChemTrenKhong)
-       (elif (and (|GetCoVuKhi) (and (|GetDangDien) """+BAY%"LanNe"+""")) (if (|GetDangMoi) """+dien("ChemLan","TN_ChemLan",0,22,22,.12)+""" (else """+dien("ChemLan","ChemLan",0,22,22,.12)+"""))
+       (elif (and (|GetCoVuKhi) (and (|GetDangDien) """+BAY%"LanNe"+""")) """+dien("ChemLan","ChemLan",0,22,22,.12)+"""
         (elif (and (|GetCoVuKhi) (and (|GetChayNhanh) (> (Math|Vector|VectorLengthXY (Transformation|GetVelocity)) 520.0))) """+dien("ChemChay","ChemChay",0,33,33,.12)+"""
          (elif (|GetCoVuKhi)
            (|SetBuoc (select (< """+NOW+""" (|GetHanCombo)) (Math|Integer|%(Integer) (+ (|GetBuoc) 1) 4) 0))
@@ -268,7 +272,7 @@ def ham():
         (else """+dien("DamManh","TayKhong_DamManh",0,36,36,.12)+""")))"""),
     ("LanHayLui",[],[],"""
       (if (|GetCoHuong)
-        (if (|GetCoVuKhi) (if (|GetDangMoi) """+dien("LanNe","TN_LanNe",0,21,24,.08)+""" (else """+dien("LanNe","LanNe",0,21,24,.08)+""")) (else (if (|GetDangMoi) """+dien("LanNe","TN_TayKhong_LanNe",0,21,21,.08)+""" (else """+dien("LanNe","TayKhong_LanNe",0,21,21,.08)+"""))))
+        (if (|GetCoVuKhi) """+dien("LanNe","LanNe",0,21,24,.08)+""" (else """+dien("LanNe","TayKhong_LanNe",0,21,21,.08)+"""))
        (else (if (|GetCoVuKhi) """+dien("NhayLui","NhayLui",0,20,20,.08)+""" (else """+dien("NhayLui","TayKhong_NhayLui",0,19,19,.08)+"""))))
       (|SetTatIK true)"""),
     ("ThucHien",[("Ten","name")],[],"""
@@ -429,7 +433,7 @@ def ham():
       (if (and (|GetDangDien) (< now (|GetHetQuay))) (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterptoConstant (Transformation|GetActorRotation) (|GetHuongQuay) Giay 1400.0) :bTeleportPhysics false))
       (if (and (|GetDangDien) (> now (|GetMocXong))) (|SetDangDien false) (|SetDongTac "None") (|SetTatIK false))
       (if (and (and """+BAY%"DanhManh"+""" (|GetGiuDanh)) (and (== (|GetTuLuc) 1) (> (- now (|GetBatDau)) 0.2)))
-        (|Dien :Ten "DanhTuLuc" :DongTacMoi """+A_("DanhTuLuc")+""" :TuKhung (* (- now (|GetBatDau)) 30.0) :NoiDon 77.0 :NoiLan 77.0 :Tron 0.15) (|SetTuLuc 2))
+        (if (|GetDangMoi) (|Dien :Ten "DanhTuLuc" :DongTacMoi """+A_("TN_DanhTuLuc")+""" :TuKhung (* (- now (|GetBatDau)) 30.0) :NoiDon 77.0 :NoiLan 77.0 :Tron 0.15) (else (|Dien :Ten "DanhTuLuc" :DongTacMoi """+A_("DanhTuLuc")+""" :TuKhung (* (- now (|GetBatDau)) 30.0) :NoiDon 77.0 :NoiLan 77.0 :Tron 0.15))) (|SetTuLuc 2))
       (bind cho_toi (Animation|Montage|MontageGetPosition """+AI+""" (|GetMontage)))
       (if (and (and """+BAY%"DanhTuLuc"+""" (not (|GetGiuDanh))) (and (== (|GetTuLuc) 2) (and (> cho_toi 0.55) (< cho_toi 1.5)))) """+dien("DanhTuLuc","DanhTuLuc",46,77,77,.1)+""")
       (if (and """+BAY%"NhayChem"+""" (and """+ROI+""" (> cho_toi 1.1))) (Animation|Montage|MontagePause """+AI+""" (|GetMontage)))

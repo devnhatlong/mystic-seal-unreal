@@ -16,9 +16,9 @@ SANG={}                                                                 # do san
 LAP={"DungTho","ChienDau","DoKhien","DiToi","DiLui","DiTrai","DiPhai","TrenKhong","Di","Chay","ChayNhanh"}; LAP|={"TayKhong_"+t for t in ("DungTho","Di","Chay","ChayNhanh","DiLui","DiTrai","DiPhai","TrenKhong","NgoiNghi")}
 BAC={d+t:h for d in ("","TayKhong_") for t,h in (("LenBac",.625),("XuongBac",-.625),("ChayLenBac",.625),("ChayXuongBac",-.625))}          # di tren cau thang: do doc (cao / sau) ghi vao duong cong DoDoc cua dong tac, CR_BanChan doc de chinh ban chan
 DUNG_YEN={"DungTho","ChienDau","DoKhien","TayKhong_DungTho"}          # duong cong DungYen = 1: dung giua cau thang thi CR_BanChan thu hai chan lai gan nhau
-BAC|={"TN_"+t:h for t,h in BAC.items() if h<0 or t[:3]=="Tay"}; LAP|={"TN_"+t for t in ("DungTho","Di","DoKhien","DiToi","DiLui","DiTrai","DiPhai","Ngoi","NgoiDi","TrenKhong")}|{"TN_TayKhong_"+t for t in ("DungTho","Di","Chay","ChayNhanh","Ngoi","NgoiDi")}; DUNG_YEN|={"TN_DungTho","TN_DoKhien","TN_Ngoi","TN_TayKhong_DungTho","TN_TayKhong_Ngoi"}          # TN_: bo dang tu nhien (bo_tn.py ben Blender)
+LAP|={"Ngoi","NgoiDi","TayKhong_Ngoi","TayKhong_NgoiDi"}; DUNG_YEN|={"Ngoi","TayKhong_Ngoi"}; BAC|={"TN_"+t:h for t,h in BAC.items()}; LAP|={"TN_"+t for t in LAP}; DUNG_YEN|={"TN_"+t for t in DUNG_YEN}          # TN_: bo dang tu nhien (bo_tn.py ben Blender)
 LAP|=set(BAC)|{"Thang_Len","Thang_Xuong","Thang_Dung","Thang_DungP"}
-DUNG_IM=LAP|{"VeDungTho","GioKhienDung","Thang_Bam","Thang_Roi","Thang_LenDinh","Thang_XuongDinh"}|{"NhayLen","TiepDat","TayKhong_NhayLen","TayKhong_TiepDat","GioKhien","HaKhien"}          # cac dong tac do may trang thai dien: goc dung tai cho, toc do do nhan vat lo. Con lai: goc tu di (root motion)
+DUNG_IM=LAP|{"VeDungTho","GioKhienDung","Thang_Bam","Thang_Roi","Thang_LenDinh","Thang_XuongDinh"}|{"NhayLen","TiepDat","TayKhong_NhayLen","TayKhong_TiepDat","GioKhien","HaKhien"}|{"TN_NgoiXuong","TN_DungDay","TN_TayKhong_NgoiXuong","TN_TayKhong_DungDay"}          # cac dong tac do may trang thai dien: goc dung tai cho, toc do do nhan vat lo. Con lai: goc tu di (root motion)
 bao=lambda *a: unreal.log_warning("HH "+" ".join(str(x) for x in a))
 
 
@@ -109,7 +109,7 @@ def dong_tac():
         d=o.anim_sequence_import_data; d.set_editor_property("import_bone_tracks",True); d.set_editor_property("remove_redundant_keys",False); T.append(nhap(p,D,o))
     chay_nhap(T)
     for p in F:
-        t=os.path.basename(p)[:-4]; a=unreal.load_asset(D+"/"+t); di=t not in DUNG_IM and (t[:3]!="TN_" or t[-5:]=="LanNe" or t=="TN_ChemLan")
+        t=os.path.basename(p)[:-4]; a=unreal.load_asset(D+"/"+t); di=not {t,t[3:] if t[:3]=="TN_" else t}&DUNG_IM
         a.set_editor_property("enable_root_motion",di); a.set_editor_property("force_root_lock",not di); a.set_editor_property("loop",t in LAP)
         for ten,so in [("DoDoc",BAC.get(t))]*(t in BAC)+[("DungYen",1.)]*(t in DUNG_YEN):
             A=unreal.AnimationLibrary; F_=unreal.RawCurveTrackTypes.RCT_FLOAT

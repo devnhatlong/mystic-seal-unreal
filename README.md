@@ -59,7 +59,7 @@ Có ba nhân vật, đang chơi thì bấm số để đổi. Cả ba dựng tro
 | `NguoiMacDinh/SKM_Nguoi`, `SKM_Toc` | Thân người và tóc |
 | `NguoiMacDinh/BP_NguoiMacDinh` | Nhân vật chưa mặc đồ |
 | `Samurai/SKM_Mu`, `SKM_Giap`, `SKM_Tay`, `SKM_Chan` | Bốn món đồ: mũ và khăn, giáp thân, tay, chân |
-| `Samurai/SM_Kiem`, `SM_Khien` | Katana, khiên tròn |
+| `Samurai/SM_Kiem`, `SM_Khien` | Katana, khiên tròn có tay cầm ở giữa |
 | `Samurai/BP_Samurai` | Người mặc định cộng bốn món đồ, kiếm và khiên |
 | `HoangHiep/BP_HoangHiep` | Nhân vật: chỉ chọn mô hình, kiếm, khiên và chỗ đeo kiếm khiên |
 | `HoangHiep/SKM_HoangHiep`, `SM_Kiem`, `SM_Khien` | Mô hình người, kiếm, khiên |
@@ -72,7 +72,7 @@ Có ba nhân vật, đang chơi thì bấm số để đổi. Cả ba dựng tro
 | Muốn đổi | Sửa ở đâu |
 | --- | --- |
 | Tốc độ chạy, chạy nhanh, đi khi giơ khiên | Mở `BP_Samurai` hoặc `BP_HoangHiep`, bấm **Class Defaults**, mục **Nhan vat**: `TocDoChay` (450), `TocDoNhanh` (680), `TocDoDo` (130), tính bằng cm/giây. Đổi nhiều thì chân sẽ trượt so với đất, vì bước chân chỉnh theo ba số này |
-| Dáng đứng, đi, thủ, ngồi, nhảy | Cùng chỗ đó: chọn `DangMoi` để dùng bộ dáng lấy theo ảnh chụp (samurai đang dùng), bỏ chọn là bộ dáng cũ của Hoang Hiệp. Muốn so hai bộ trên cùng một nhân vật thì chỉ cần đổi ô này |
+| Bộ động tác | Cùng chỗ đó: chọn `DangMoi` để dùng bộ `TN_` (samurai đang dùng: dáng theo ảnh chụp, kiếm chỉ ra trước, khiên cầm ở giữa), bỏ chọn là bộ cũ của Hoang Hiệp. Muốn so hai bộ trên cùng một nhân vật thì chỉ cần đổi ô này |
 | Tốc độ khi ngồi rình | Cùng chỗ đó: `TocDoNgoi` (150) |
 | Nhân vật lúc bắt đầu chơi | Mở `Content/ThirdPerson/Blueprints/BP_ThirdPersonGameMode`, đổi **Default Pawn Class**. Danh sách nhân vật cho phím số nằm ở `DanhSachNhanVat`, cùng chỗ |
 | Đánh xong bao lâu thì hạ kiếm | Cùng chỗ đó: `GiayGiuThe` (Hoang Hiệp 1 giây, samurai 0,35 giây). Đứng không thì nhân vật thả lỏng. Vừa đánh, đỡ, lăn hoặc nhảy xong thì giữ thế thủ chừng này giây rồi bước chân hạ kiếm. Số 0 là hạ kiếm ngay |
@@ -102,7 +102,7 @@ python chay.py xuat_unreal.py
 python chay.py xuat_unreal.py --dong DanhManh
 ```
 
-Rồi chạy `Scripts/nhan_vat.py` ở thư mục này để nhập vào. Với samurai và người mặc định thì xuất bằng `python chay.py lap_do.py --xuat` trong `blender/nhan_vat/samurai`, rồi thay `nhan_vat.py` ở lệnh dưới bằng `do_mac.py`:
+Rồi chạy `Scripts/nhan_vat.py` ở thư mục này để nhập vào. Với samurai và người mặc định thì xuất bằng `python chay.py lap_do.py --xuat` trong `blender/nhan_vat/samurai`, rồi thay `nhan_vat.py` ở lệnh dưới bằng `do_mac.py`. Chỉ sửa kiếm hoặc khiên thì đặt `$env:NV_BO="Samurai"; $env:NV_MON="kiem,khien"` trước để nhập nhanh hơn:
 
 ```powershell
 & "D:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\MysticSealUE.uproject" -run=pythonscript "-script=$("$PWD" -replace '\\','/')/Scripts/nhan_vat.py" -unattended
